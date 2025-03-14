@@ -1,0 +1,343 @@
+({ highlightElements }) => {
+    // === Constants ===
+    const COLOR_POOL = [
+        'red', 'blue', 'green', 'purple', 'orange',
+        'pink', 'cyan', 'yellow', 'teal', 'brown'
+    ];
+
+    const TYPE_PREFIX_MAP = {
+        '表头': '表头-',
+        '分页按钮': '分页按钮-'
+    };
+
+    const DATE_KEYWORDS = ['日期', '时间', '开始', '结束', '年', '月', '日'];
+
+    // === Utility Functions ===
+    function getOwnText(element) {
+        /** Extracts direct text content from an element’s text nodes */
+        if (!element) return '';
+        return Array.from(element.childNodes ?? [])
+            .filter(node => node.nodeType === Node.TEXT_NODE)
+            .map(node => node.textContent.trim())
+            .join(' ')
+            .trim();
+    }
+
+    function getDeepText(element, depth = 0, maxDepth = 4) {
+        /** Recursively extracts text content up to a max depth, excluding <i> tags */
+        if (!element || depth >= maxDepth) return '';
+        return Array.from(element.childNodes)
+            .filter(node => node.nodeType === Node.TEXT_NODE ||
+                            (node.nodeType === Node.ELEMENT_NODE && node.tagName.toLowerCase() !== 'i'))
+            .map(node => node.nodeType === Node.TEXT_NODE
+                ? node.textContent.trim()
+                : getDeepText(node, depth + 1))
+            .join(' ')
+            .trim();
+    }
+
+    function getAttributes(element) {
+        /** Converts an element’s attributes to a key-value object */
+        if (!element?.attributes) return {};
+        return Object.fromEntries(
+            Array.from(element.attributes).map(attr => [attr.name, attr.value])
+        );
+    }
+
+    function isVisible(element) {
+        /** Checks if an element is visible and not obscured */
+        if (!element) return false;
+
+        const style = window.getComputedStyle(element);
+        const rect = element.getBoundingClientRect();
+
+        if (style.display === 'none' || style.visibility === 'hidden' || rect.width <= 0 || rect.height <= 0) {
+            return false;
+        }
+
+        const isElementBehind = rect.top < 0 || rect.left < 0 || rect.bottom > window.innerHeight || rect.right > window.innerWidth;
+        if (isElementBehind) return false;
+
+        const elementsUnder = document.elementsFromPoint(rect.left, rect.top);
+        return elementsUnder.length <= 1 || elementsUnder[0] === element;
+    }
+
+    function isEditable(element) {
+        /** Determines if an element is editable */
+        if (!element || window.getComputedStyle(element).opacity === '0') return false;
+        if (element.contentEditable === 'true') return true;
+        return (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') && !element.disabled && !element.readOnly;
+    }
+
+    function isNavigatable(element) {
+        /** Checks if an element is a clickable link */
+        const href = element.getAttribute('href');
+        const style = window.getComputedStyle(element);
+        return href && href !== '#' && style.pointerEvents !== 'none' && style.display !== 'none' && style.visibility !== 'hidden';
+    }
+
+    function isDateControl(element) {
+        /** Identifies if an element is a date picker */
+        const placeholder = element.getAttribute('placeholder') || '';
+        const inputType = element.getAttribute('type') || '';
+        const parentDiv = element.parentElement;
+        return ['date', 'datetime', 'datetime-local'].includes(inputType) ||
+               (DATE_KEYWORDS.some(k => placeholder.includes(k)) &&
+                (parentDiv?.classList.contains('ant-picker-input') || parentDiv?.querySelector('svg')));
+    }
+
+    function isDisabled(element) {
+        /** Checks if an element is disabled */
+        return element.disabled || element.getAttribute('disabled') === 'true';
+    }
+
+    function applyTestIdAndHighlight(element, index, shouldHighlight) {
+        /** Applies a unique data-test-id and optional highlight to an element */
+        const dataTestId = `test-${Math.random().toString(36).slice(2, 10)}`;
+        try {
+            element.setAttribute('data-test-id', dataTestId);
+            if (shouldHighlight) {
+                element.style.border = `2px solid ${COLOR_POOL[index % COLOR_POOL.length]}`;
+            }
+        } catch (error) {
+            console.warn(`Failed to apply data-test-id or highlight to ${element.tagName.toLowerCase()}: ${error.message}`);
+        }
+        return dataTestId;
+    }
+
+    // === Element Type Detection ===
+    function detectElementType(element, attributes, classList, tableContext) {
+        /** Determines the type of an element based on its properties */
+        const tagName = element.tagName.toLowerCase();
+
+        switch (tagName) {
+            case 'div':
+                if (attributes['data-menu-id']) return '一级菜单';
+                if (classList.includes('ant-select-selector') && !element.querySelector('input')) return '每页条数';
+                if (attributes['role'] === 'tab') return 'Tab标签页';
+                if (classList.includes('ant-space-item') && !element.querySelector('button') && !element.querySelector('a')) return 'space';
+                if (classList.includes('ant-select-item-option-content')) return '下拉框选项';
+                if (classList.includes('rc-virtual-list')) return '下拉框滑框';
+                break;
+            case 'li':
+                if (attributes['data-menu-id']) return '二级菜单';
+                if (attributes['tabindex']) return '分页按钮';
+                if (element.querySelector('button')) return '按钮';
+                if (getOwnText(element)) return '分页总数';
+                break;
+            case 'span':
+                if (classList.includes('ant-breadcrumb-link')) return 'Tab标签页';
+                if (element.closest('a.item') && element.classList.contains('tit')) break;
+                if (element.closest('td.ant-table-cell')) break;
+                if (element.closest('div.items-center')) break;
+                if (element.parentElement?.tagName.toLowerCase() !== 'button' &&
+                    getOwnText(element) &&
+                    !element.closest('li[data-menu-id]') &&
+                    !element.closest('li[data-submenu-id]') &&
+                    !element.closest('label[ant-checkbox-wrapper]')) return '纯文本';
+                if (classList.includes('ant-picker-clear')) return '日期清空';
+                break;
+            case 'label':
+                if (classList.includes('ant-checkbox-wrapper') || classList.includes('ant-radio-button-wrapper')) return '按钮';
+                if (classList.includes('ant-radio-wrapper')) return 'radio';
+                return '标签';
+            case 'input':
+                if (isDateControl(element)) return '日期控件';
+                if (attributes['type'] === 'search') return '下拉框';
+                if (attributes['type'] !== 'search') return '输入框';
+                break;
+            case 'textarea':
+                return '输入框';
+            case 'button':
+                return '按钮';
+            case 'a':
+                if (classList.includes('toggle-icon')) return 'toggle';
+                if (element.closest('td')) {
+                    const columnIndex = Array.from(element.closest('tr.ant-table-row').children).indexOf(element.closest('td'));
+                    tableContext.columnIndices[tableContext.currentTableId] = columnIndex + 1;
+                    return '数据项';
+                }
+                if (element.parentElement?.tagName.toLowerCase() !== 'li' && !attributes['disabled']) return '链接';
+                break;
+            case 'table':
+                tableContext.currentTableId = `table-${Math.random().toString(36).slice(2, 10)}`;
+                tableContext.columnIndices[tableContext.currentTableId] = 0;
+                tableContext.rowIndices[tableContext.currentTableId] = 0;
+                return '表格';
+            case 'th':
+                const columnIndex = Array.from(element.parentElement.children).indexOf(element);
+                tableContext.columnIndices[tableContext.currentTableId] = columnIndex + 1;
+                return '表头';
+            case 'td':
+                if (!element.querySelector('a') && element.closest('table') &&
+                    (element.closest('tr').getAttribute('aria-hidden') !== 'true' || !element.closest('tr').hasAttribute('aria-hidden'))) {
+                    const colIndex = Array.from(element.parentElement.children).indexOf(element);
+                    tableContext.columnIndices[tableContext.currentTableId] = colIndex + 1;
+                    return '数据项';
+                }
+                break;
+            case 'p':
+                if (getOwnText(element)) return '纯文本';
+                break;
+        }
+        return null;
+    }
+
+    // === Text Determination ===
+    function determineElementText(element, type, attributes, textContent) {
+        /** Determines the appropriate text for an element based on its type */
+        if (['日期控件', '输入框'].includes(type)) {
+            const formItem = element.closest('.ant-form-item');
+            const label = formItem?.querySelector('.ant-form-item-label label');
+            return label ? `${getOwnText(label)}_${attributes['placeholder'] || ''}`.trim() : attributes['placeholder'] || null;
+        }
+        if (type === '下拉框') {
+            const formItem = element.closest('.ant-form-item');
+            const selector = element.closest('.ant-select-selector');
+            const placeholder = selector?.querySelector('.ant-select-selection-placeholder');
+            const label = formItem?.querySelector('.ant-form-item-label label');
+            return label ? `${getOwnText(label)}_${getOwnText(placeholder) || ''}`.trim() : getOwnText(placeholder) || null;
+        }
+        if (type === 'space') {
+            const tooltip = element.querySelector('.ant-tooltip-inner');
+            return getOwnText(tooltip) || null;
+        }
+        if (type === '下拉框选项') {
+            let formItem = element.closest('.ant-form-item');
+                if (!formItem) {
+                    console.warn("No .ant-select found for element:", element);
+                    optionText = element.closest('.rc-virtual-list-holder');
+                    if (!optionText) { // 有的下拉框选项出现在文档的最上面了
+                        console.warn("No .rc-virtual-list-holder found for element:", element);
+                        return;
+                    }
+                    text = `${getOwnText(optionText)}`.trim();
+                    
+                }
+                else {
+                    const label = formItem?.querySelector('.ant-form-item-label label');
+
+                    // 获取 label 文字
+                    const labelText = label ? getOwnText(label) : '';
+
+                    const selector = element.closest('.ant-select');
+                    const placeholder = selector?.querySelector('.ant-select-selection-placeholder');
+
+                    // 获取选项的文本
+                    const optionText = element ? getOwnText(element) : '';
+                    text = `${labelText}_${getOwnText(placeholder)}_${optionText}`.trim();
+                    return text;
+                }
+        }
+        if (type === '日期清空') return '日期清空';
+        if (type === 'radio') {
+            const formItem = element.closest('.ant-form-item');
+            if (!formItem) return null;
+            const label = formItem.querySelector('.ant-form-item-required');
+            const labelText = label ? getOwnText(label) : '';
+            return `${labelText}_${getDeepText(element)}`.trim();
+        }
+        if (type === '表格') return null;
+        return getOwnText(element) || textContent || null;
+    }
+
+    // === Traversal Logic ===
+    function traverseElements(root, result, indexRef, shouldHighlight) {
+        /** Traverses DOM elements and builds a structured result array */
+        const tableContext = { columnIndices: {}, rowIndices: {}, currentTableId: null };
+        const elements = root.getElementsByTagName('*');
+
+        for (const element of elements) {
+            const tagName = element.tagName.toLowerCase();
+            const classList = Array.from(element.classList);
+            const attributes = getAttributes(element);
+            const type = detectElementType(element, attributes, classList, tableContext);
+            if (!type) continue;
+
+            const inIframe = !!element.ownerDocument.defaultView.frameElement;
+            const iframeId = inIframe ? element.ownerDocument.defaultView.frameElement.id : null;
+            const textContent = getDeepText(element) || null;
+
+            let text = determineElementText(element, type, attributes, textContent);
+            if (!text && type !== '表格') continue;
+
+            if (TYPE_PREFIX_MAP[type]) text = `${TYPE_PREFIX_MAP[type]}${text}`;
+
+            const isClickable = !['标签', '纯文本'].includes(type) &&
+                               !(tagName === 'a' && (!element.getAttribute('href') || !element.href.trim())) &&
+                               !isDisabled(element) &&
+                               !(tagName === 'span' && element.querySelector('a')?.getAttribute('disabled'));
+
+            const dataTestId = applyTestIdAndHighlight(element, indexRef[0], shouldHighlight);
+
+            let parentId = element.parentElement?.getAttribute('data-test-id') || null;
+            if (tagName === 'li' && attributes['role'] === 'menuitem') {
+                const parentDiv = element.closest('ul')?.previousElementSibling;
+                if (parentDiv?.tagName.toLowerCase() === 'div') {
+                    const parentDataTestId = parentDiv.getAttribute('data-test-id') || `auto-parent-${indexRef[0]}`;
+                    parentId = result.find(item => item.dataTestId === parentDataTestId)?.meta.index || parentDataTestId;
+                    if (!parentDiv.getAttribute('data-test-id')) parentDiv.setAttribute('data-test-id', parentDataTestId);
+                }
+            }
+
+            const columnIndex = ['表头', '数据项'].includes(type) && tableContext.currentTableId
+                ? tableContext.columnIndices[tableContext.currentTableId]
+                : null;
+            const rowIndex = type === '数据项' && tableContext.currentTableId
+                ? tableContext.rowIndices[tableContext.currentTableId] + 1
+                : null;
+
+            result.push({
+                tagName,
+                className: classList,
+                type,
+                text,
+                textContent: text ? null : textContent,
+                dataTestId,
+                readonly: element.hasAttribute('readonly'),
+                iframe: inIframe,
+                state: {
+                    isVisible: isVisible(element),
+                    isClickable,
+                    isEditable: isEditable(element),
+                    isNavigatable: isNavigatable(element)
+                },
+                context: {
+                    iframeId,
+                    parentId,
+                    ...(tableContext.currentTableId ? { tableId: tableContext.currentTableId } : {}),
+                    ...(columnIndex !== null ? { columnIndex } : {}),
+                    ...(rowIndex !== null ? { rowIndex } : {})
+                },
+                meta: {
+                    index: indexRef[0]++,
+                    timestamp: new Date().toISOString()
+                }
+            });
+
+            if (element.shadowRoot) {
+                traverseElements(element.shadowRoot, result, indexRef, shouldHighlight);
+            }
+        }
+
+        const iframes = root.getElementsByTagName('iframe');
+        for (const iframe of iframes) {
+            try {
+                if (iframe.contentDocument) {
+                    traverseElements(iframe.contentDocument, result, indexRef, shouldHighlight);
+                }
+            } catch (error) {
+                console.warn(`Cannot access iframe content: ${error.message}`);
+            }
+        }
+    }
+
+    // === Main Execution ===
+    document.querySelectorAll('[data-test-id]').forEach(elem => elem.removeAttribute('data-test-id'));
+
+    const result = [];
+    const indexRef = [0];
+    traverseElements(document, result, indexRef, highlightElements);
+
+    return result;
+};

@@ -1,0 +1,79 @@
+import logging, uuid
+import os
+from dataclasses import dataclass, field
+from typing import Optional, Pattern
+from pathlib import Path
+from playwright.sync_api import sync_playwright, BrowserContext as PlaywrightBrowserContext, ViewportSize
+from Browser.page_manager import PageManager
+
+# 设置日志记录器
+logger = logging.getLogger(__name__)
+
+@dataclass
+class BrowserContextConfig:
+    """
+    浏览器上下文配置类，定义了浏览器上下文（例如页面加载、网络请求、下载等）的相关参数。
+    """
+    minimum_wait_page_load_time: float = 0.25  # 页面加载的最小等待时间
+    maximum_wait_page_load_time: float = 5.0  # 页面加载的最大等待时间
+    wait_for_network_idle_page_load_time: float = 0.5  # 网络空闲时等待的时间（用于判断页面加载完毕）
+    wait_between_actions: float = 0.5  # 执行操作之间的等待时间
+    no_viewport: Optional[bool] = True  # 是否禁用视口，默认启用
+    viewport: ViewportSize | None = None  # 浏览器窗口的大小设置，默认为 None
+    accept_downloads: bool = True  # 是否接受下载
+    save_downloads_path: Optional[str] = None  # 下载文件保存路径
+    record_video_dir: Optional[Path] = None  # 视频录制存储目录
+    record_video_size: ViewportSize | None = None  # 视频录制的分辨率
+    record_har_url_filter: Optional[Pattern[str]] = None  # HAR记录的URL过滤器
+    trace_path: Optional[str] = None  # 记录浏览器操作的痕迹
+
+class ContextManager:
+    def __init__(self, playwright_browser, config: BrowserContextConfig = BrowserContextConfig()):
+        """浏览器上下文管理类
+        负责创建浏览器上下文并管理上下文中的页面。
+        """
+        try:
+            # 创建唯一的上下文 ID 用于标识此浏览器上下文
+            self.context_id = str(uuid.uuid4())
+            logger.debug(f'Initializing new browser context with id: {self.context_id}')
+            
+            # 保持传入的浏览器实例
+            self.playwright_browser = playwright_browser
+            
+            # 创建 Playwright 浏览器上下文
+            self.playwright_context: PlaywrightBrowserContext = self.playwright_browser.new_context(
+                no_viewport=config.no_viewport,
+                viewport=config.viewport,
+                accept_downloads=config.accept_downloads,
+                record_video_dir=str(config.record_video_dir) if config.record_video_dir else None,
+                record_video_size=config.record_video_size,
+                record_har_path=os.path.join(config.trace_path, f'{self.context_id}.har') if config.trace_path else None,
+                record_har_url_filter=config.record_har_url_filter
+            )
+            logger.info(f"Browser context with ID {self.context_id} initialized successfully.")
+        except Exception as e:
+            logger.error(f"Failed to initialize browser context: {str(e)}")
+            raise RuntimeError("Browser context initialization failed.") from e
+
+    def new_page(self):
+        """创建新页面并返回 PageManager 实例
+        该方法返回一个 PageManager 实例，便于在当前上下文中操作页面。
+        """
+        try:
+            logger.debug(f"Creating new page within context {self.context_id}")
+            return PageManager(self.playwright_context)
+        except Exception as e:
+            logger.error(f"Failed to create new page in context {self.context_id}: {str(e)}")
+            raise RuntimeError(f"Failed to create new page in context {self.context_id}.") from e
+
+    def close(self):
+        """关闭浏览器上下文
+        在使用完浏览器上下文后，需要调用该方法以释放资源。
+        """
+        try:
+            if self.playwright_context:
+                self.playwright_context.close()
+                logger.info(f"Browser context {self.context_id} closed successfully.")
+        except Exception as e:
+            logger.error(f"Failed to close browser context {self.context_id}: {str(e)}")
+            raise RuntimeError(f"Failed to close browser context {self.context_id}.") from e
