@@ -28,7 +28,6 @@ class BrowserManager:
         Args:
             config (BrowserConfig): 浏览器配置，默认为默认配置。
         """
-        logger.debug('Initializing new browser')  # 调试信息：初始化浏览器
         self.config = config  # 保存配置
         self.playwright = sync_playwright().start()  # 启动 Playwright
         self.playwright_browser: PlaywrightBrowser | None = None  # 浏览器实例，初始化为 None
@@ -67,12 +66,12 @@ class BrowserManager:
         """
         if not self.playwright_browser:
             # 如果浏览器尚未启动，则抛出异常
-            raise RuntimeError("Browser not launched. Please launch the browser first.")
+            raise RuntimeError("浏览器未启动.")
         
         try:
             return ContextManager(self.playwright_browser, config)  # 返回新的上下文管理器实例
         except Exception as e:
-            logger.error(f"Error creating new context: {e}")  # 错误日志：创建上下文时发生错误
+            logger.error(f"创建上下文时发生错误: {e}")  
             raise
 
     def close(self):
@@ -82,10 +81,10 @@ class BrowserManager:
         try:
             if self.playwright_browser:
                 self.playwright_browser.close()  # 关闭浏览器
-                logger.info("Browser closed successfully")  # 信息日志：浏览器关闭成功
+                logger.info("浏览器关闭成功")  
             if self.playwright:
-                self.playwright.stop()  # 停止 Playwright
-                logger.info("Playwright stopped successfully")  # 信息日志：Playwright 停止成功
+                self.playwright.stop()  
+                logger.info("Playwright 停止成功")  
         except Exception as e:
-            logger.error(f"Error closing the browser: {e}")  # 错误日志：关闭浏览器时发生错误
+            logger.error(f"关闭浏览器时发生错误: {e}")  
             raise
