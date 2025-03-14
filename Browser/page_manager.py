@@ -6,40 +6,14 @@ from datetime import datetime
 # 设置日志记录器
 logger = logging.getLogger(__name__)
 
-# /**
-# PageManager 类 - 页面管理类，封装了 Playwright 的页面操作，提供了一些常用功能，如页面加载、截图、元素操作等。
-#
-# 方法列表：
-# 1. __init__(self, playwright_context: PlaywrightBrowserContext): 初始化 PageManager 实例，创建新的 Page 对象。
-# 2. wait_for_timeout(self, timeout: int) -> None: 等待指定时间（毫秒），用于操作之间的延时。
-# 3. wait_for_load(self, state: Literal['domcontentloaded', 'load', 'networkidle'] = "networkidle") -> None: 等待页面加载完成，确保网络加载和 body 元素可见。
-# 4. take_screenshot(self, prefix: str = "screenshot") -> Optional[str]: 捕获页面截图并保存为唯一文件名，返回文件路径。
-# 6. scroll_into_view_if_needed(self, locator: Locator, timeout: int = 3000) -> None: 滚动到元素使其可见。
-# 7. open_url(self, url: str, wait_until: Literal['domcontentloaded', 'load', 'networkidle'] = "networkidle") -> None: 访问指定 URL 并等待页面加载完成。
-# 8. execute_js(self, script: str, args: Optional[Any] = None) -> Any: 执行 JavaScript 代码，可带参数，返回执行结果。
-# 9. save_download(self, download_dir: str, download) -> Optional[str]: 保存下载的文件并返回保存路径。
-# 10. get_element_locator(self, selector: str, iframe_selector: str = None) -> Optional[Locator]: 根据选择器生成定位器，支持 iframe。
-# 11. wait_for_element(self, selector: str, iframe_selector: str = None, state: Literal['attached', 'detached', 'visible', 'hidden'] = "visible", timeout: int = 10000) -> None: 等待指定元素达到某种状态，支持 iframe。
-# 12. press_key(self, key: str) -> None: 模拟按下指定的键盘按键。
-# 13. click_element(self, locator: Locator) -> None: 点击页面上的指定元素。
-# 14. type_text(self, selector: str, text: str, iframe_selector: str = None, delay: int = 100, timeout: int = 10000) -> None: 在指定元素中输入文本并按 Enter，支持 iframe。
-# 15. get_network_requests(self, capture_duration: int = 5000) -> List[Dict[str, Any]]: 捕获页面加载期间的网络请求和响应。
-# 16. _generate_unique_filepath(self, directory: str, filename: str) -> Optional[str]: 生成唯一的文件路径（内部辅助方法）。
-# ***/
 
 class PageManager:
-    """页面管理类，封装了 Playwright 的页面操作，提供了一些常用功能，如页面加载、截图、元素操作等。"""
+
 
     def __init__(self, playwright_context: PlaywrightBrowserContext):
-        """初始化 PageManager 实例，创建新的 Page 对象。
-
-        Args:
-            playwright_context (PlaywrightBrowserContext): Playwright 浏览器上下文对象。
-        """
         try:
             self.page: Page = playwright_context.new_page()
             self.url = self.page.url
-            logger.debug(f"新页面已创建，当前 URL: {self.url}")
         except Exception as e:
             logger.error(f"初始化页面失败: {e}")
             raise

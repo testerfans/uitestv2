@@ -35,12 +35,12 @@ class Automation:
         action = Action(page)  # 这个不要改
 
         try:
-            action.open_url(url, "易点云权限管理系统")
+            action.open_url(url, page_name="易点云权限管理系统")
             action.input_text("邮箱账号", account)  # 这个需要加个参数吗， 储存页面元素
             action.input_text("请输入密码", password)
             action.click("登录")  # 这个需要加个参数吗， 储存页面元素
-            logger.info(f"登录系统: {system_name}")
-            action.click(system_name)
+            logger.info(f"登录系统: {self.system_name}")
+            action.handle_popup(self.system_name)
             self.action = action  # Store the action for later use
         except Exception as e:
             logger.error(f"登录过程失败: {e}")

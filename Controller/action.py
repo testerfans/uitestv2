@@ -19,14 +19,7 @@ class Action:
         self.elements = []  # 存储提取的元素
 
     def extract_elements(self, system_name: str, menu_levels: List[str] = None, highlight_elements: bool = True, take_screenshots: bool = False) -> None:
-        """根据实际代码重新生成注释。
 
-        Args:
-            system_name (str): 系统名称，用于创建存储目录。
-            menu_levels (List[str]): 菜单层级列表，例如 ["一级菜单", "二级菜单", "三级菜单"]。
-            highlight_elements (bool): 是否高亮显示元素，默认 True。
-            take_screenshots (bool): 是否截图，默认 False。
-        """
         try:
             self.page_manager.wait_for_load('networkidle')
             with resources.open_text('DomManage', 'buildDomTree.js') as f:
@@ -53,19 +46,7 @@ class Action:
             self.elements = []
 
     def find_element_by_text(self, text: str, elem_type: Optional[str] = None) -> Optional[Dict]:
-        """根据文本查找唯一匹配的元素，支持类型过滤。
 
-        - 从 elem 中获取 'text' 或 'textContent'，若为空则使用空字符串，之后去除首尾空白并删除所有空格进行匹配。
-        - 优先返回可见且可点击的元素。
-        - 若找到多个匹配项，优先选择可见的，若仍有多于一个，则选择第一个并记录警告。
-
-        Args:
-            text (str): 要查找的文本。
-            elem_type (Optional[str]): 元素类型过滤条件，默认 None 表示不过滤。
-
-        Returns:
-            Optional[Dict]: 匹配的元素字典，若未找到则返回 None。
-        """
         try:
             elem_texts = ((elem, (elem.get('text', '') or elem.get('textContent', '')).strip().replace(" ", ""))
                           for elem in self.elements)  # 获取元素文本
@@ -178,7 +159,7 @@ class Action:
             self.page_manager.click_element(locator)
             logger.info(f"成功点击元素: {text}")
             self.extract_elements(system_name)
-            self.page_manager.remove_highlight()
+            self.remove_highlight()
         except Exception as e:
             logger.error(f"点击元素 '{text}' 失败: {e}")
 
@@ -194,7 +175,7 @@ class Action:
                     return self
             self.page_manager.page = page_info.value
             self.extract_elements(page_name)
-            self.page_manager.remove_highlight()
+            self.remove_highlight()
             logger.info(f"切换到弹窗页面: {self.page_manager.page.url}")
         except Exception as e:
             logger.error(f"处理弹窗 '{text}' 失败: {e}")
@@ -300,7 +281,7 @@ class Action:
     def remove_highlight(self) -> None:
         """移除页面中所有使用 `data-test-id` 属性标识的元素的高亮样式。"""
         try:
-            self.wait_for_timeout(500)
+            self.page_manager.wait_for_timeout(500)
             js_script = """
                 document.querySelectorAll('[data-test-id]').forEach(elem => {
                     elem.style.border = '';

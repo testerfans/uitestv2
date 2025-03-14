@@ -7,7 +7,7 @@
     "type": "Tab标签页",
     "text": "账号登录",
     "textContent": null,
-    "dataTestId": "test-ne82s8e4",
+    "dataTestId": "test-tp523cbl",
     "readonly": false,
     "iframe": false,
     "state": {
@@ -22,7 +22,7 @@
     },
     "meta": {
       "index": 0,
-      "timestamp": "2025-03-14T05:36:39.785Z"
+      "timestamp": "2025-03-14T07:46:42.556Z"
     }
   },
   {
@@ -33,7 +33,7 @@
     "type": "Tab标签页",
     "text": "手机号登录",
     "textContent": null,
-    "dataTestId": "test-z9mph68f",
+    "dataTestId": "test-nmcs0e2r",
     "readonly": false,
     "iframe": false,
     "state": {
@@ -48,7 +48,7 @@
     },
     "meta": {
       "index": 1,
-      "timestamp": "2025-03-14T05:36:39.785Z"
+      "timestamp": "2025-03-14T07:46:42.556Z"
     }
   },
   {
@@ -59,7 +59,7 @@
     "type": "输入框",
     "text": "邮箱账号",
     "textContent": null,
-    "dataTestId": "test-xlbhmvpx",
+    "dataTestId": "test-2uzf7k8m",
     "readonly": false,
     "iframe": false,
     "state": {
@@ -74,7 +74,7 @@
     },
     "meta": {
       "index": 2,
-      "timestamp": "2025-03-14T05:36:39.786Z"
+      "timestamp": "2025-03-14T07:46:42.557Z"
     }
   },
   {
@@ -85,7 +85,7 @@
     "type": "输入框",
     "text": "请输入密码",
     "textContent": null,
-    "dataTestId": "test-9j3664pw",
+    "dataTestId": "test-yf3r386o",
     "readonly": false,
     "iframe": false,
     "state": {
@@ -100,7 +100,7 @@
     },
     "meta": {
       "index": 3,
-      "timestamp": "2025-03-14T05:36:39.786Z"
+      "timestamp": "2025-03-14T07:46:42.557Z"
     }
   },
   {
@@ -111,7 +111,7 @@
     "type": "纯文本",
     "text": "重置密码",
     "textContent": null,
-    "dataTestId": "test-uxonzxjo",
+    "dataTestId": "test-exyn29ua",
     "readonly": false,
     "iframe": false,
     "state": {
@@ -126,7 +126,7 @@
     },
     "meta": {
       "index": 4,
-      "timestamp": "2025-03-14T05:36:39.787Z"
+      "timestamp": "2025-03-14T07:46:42.557Z"
     }
   },
   {
@@ -139,7 +139,7 @@
     "type": "按钮",
     "text": "登 录",
     "textContent": null,
-    "dataTestId": "test-39snp4jn",
+    "dataTestId": "test-eb6d8ths",
     "readonly": false,
     "iframe": false,
     "state": {
@@ -154,7 +154,7 @@
     },
     "meta": {
       "index": 5,
-      "timestamp": "2025-03-14T05:36:39.787Z"
+      "timestamp": "2025-03-14T07:46:42.557Z"
     }
   },
   {
@@ -165,7 +165,7 @@
     "type": "输入框",
     "text": "手机号",
     "textContent": null,
-    "dataTestId": "test-2xzvb1q5",
+    "dataTestId": "test-9o1zf5e2",
     "readonly": false,
     "iframe": false,
     "state": {
@@ -180,7 +180,7 @@
     },
     "meta": {
       "index": 6,
-      "timestamp": "2025-03-14T05:36:39.787Z"
+      "timestamp": "2025-03-14T07:46:42.558Z"
     }
   },
   {
@@ -191,7 +191,7 @@
     "type": "输入框",
     "text": "请输入验证码",
     "textContent": null,
-    "dataTestId": "test-3by9yb69",
+    "dataTestId": "test-5x177edw",
     "readonly": false,
     "iframe": false,
     "state": {
@@ -206,7 +206,7 @@
     },
     "meta": {
       "index": 7,
-      "timestamp": "2025-03-14T05:36:39.787Z"
+      "timestamp": "2025-03-14T07:46:42.558Z"
     }
   },
   {
@@ -215,7 +215,7 @@
     "type": "纯文本",
     "text": "获取验证码",
     "textContent": null,
-    "dataTestId": "test-o63fkoyo",
+    "dataTestId": "test-tanyl05a",
     "readonly": false,
     "iframe": false,
     "state": {
@@ -230,7 +230,7 @@
     },
     "meta": {
       "index": 8,
-      "timestamp": "2025-03-14T05:36:39.787Z"
+      "timestamp": "2025-03-14T07:46:42.558Z"
     }
   },
   {
@@ -243,7 +243,7 @@
     "type": "按钮",
     "text": "登 录",
     "textContent": null,
-    "dataTestId": "test-dv2nd7la",
+    "dataTestId": "test-ys38occl",
     "readonly": false,
     "iframe": false,
     "state": {
@@ -258,7 +258,7 @@
     },
     "meta": {
       "index": 9,
-      "timestamp": "2025-03-14T05:36:39.787Z"
+      "timestamp": "2025-03-14T07:46:42.558Z"
     }
   },
   {
@@ -267,7 +267,7 @@
     "type": "纯文本",
     "text": "登录说明:",
     "textContent": null,
-    "dataTestId": "test-8hbflrey",
+    "dataTestId": "test-x9hmhob8",
     "readonly": false,
     "iframe": false,
     "state": {
@@ -282,7 +282,7 @@
     },
     "meta": {
       "index": 10,
-      "timestamp": "2025-03-14T05:36:39.788Z"
+      "timestamp": "2025-03-14T07:46:42.558Z"
     }
   },
   {
@@ -291,7 +291,7 @@
     "type": "纯文本",
     "text": "请输入权限系统密码登录后再跳转CRM，请勿使用CRM系统密码",
     "textContent": null,
-    "dataTestId": "test-0tjuo0u2",
+    "dataTestId": "test-zqg60o6v",
     "readonly": false,
     "iframe": false,
     "state": {
@@ -306,7 +306,7 @@
     },
     "meta": {
       "index": 11,
-      "timestamp": "2025-03-14T05:36:39.788Z"
+      "timestamp": "2025-03-14T07:46:42.558Z"
     }
   },
   {
@@ -315,7 +315,7 @@
     "type": "纯文本",
     "text": "操作指引:",
     "textContent": null,
-    "dataTestId": "test-snt4tb73",
+    "dataTestId": "test-f1wkt9gw",
     "readonly": false,
     "iframe": false,
     "state": {
@@ -330,7 +330,7 @@
     },
     "meta": {
       "index": 12,
-      "timestamp": "2025-03-14T05:36:39.788Z"
+      "timestamp": "2025-03-14T07:46:42.559Z"
     }
   },
   {
@@ -339,7 +339,7 @@
     "type": "链接",
     "text": "接入权限系统后CRM登录手册",
     "textContent": null,
-    "dataTestId": "test-5eqr8rck",
+    "dataTestId": "test-zq4vnx7s",
     "readonly": false,
     "iframe": false,
     "state": {
@@ -354,7 +354,7 @@
     },
     "meta": {
       "index": 13,
-      "timestamp": "2025-03-14T05:36:39.788Z"
+      "timestamp": "2025-03-14T07:46:42.559Z"
     }
   }
 ]
