@@ -157,6 +157,7 @@
                     tableContext.columnIndices[tableContext.currentTableId] = columnIndex + 1;
                     return '数据项';
                 }
+                if (element.parentElement?.tagName.toLowerCase() !== 'li' && !attributes['disabled']  && attributes['target']==="_blank"  && attributes['href']) return 'popup'; 
                 if (element.parentElement?.tagName.toLowerCase() !== 'li' && !attributes['disabled']) return '链接';
                 break;
             case 'table':

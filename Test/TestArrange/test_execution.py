@@ -1,0 +1,66 @@
+import logging
+import os
+from typing import List, Dict
+from Controller.action import Action
+from Utils.other_tool import TransformUtils
+from Test.TestArrange.excel_parser import ExcelTestCaseParser
+
+logger = logging.getLogger(__name__)
+
+class TestCaseExecutor:
+    """负责执行测试用例的类"""
+
+    def __init__(self, excel_paser:ExcelTestCaseParser , action:Action, test_cases: List[Dict,], system_name: str, menu:str, submenu:str):
+        """初始化测试用例执行器"""
+        self.action = action
+        self.test_cases = test_cases
+        self.system_name = system_name
+        self.menu = menu
+        self.submenu = submenu
+        self.excel_paser = excel_paser
+        logger.debug(f"初始化 TestCaseExecutor，测试用例数量: {len(test_cases)}")
+
+    # 这个有序能变成 pytest 参数化的形式吗，或者用pytest去收集测试用例
+    def execute(self) -> None:
+        """执行所有测试用例"""
+        if not self.test_cases:
+            logger.warning("测试用例列表为空，无需执行")
+            return
+
+        for idx, test_case in enumerate(self.test_cases, 1):
+            try:
+                self._execute_single_case(test_case, idx)
+            except Exception as e:
+                logger.error(f"测试用例 {idx}: {test_case['用例名称']} 执行失败: {e}")
+
+        logger.info(f"所有 {len(self.test_cases)} 个测试用例执行完成")
+
+
+    def _execute_single_case(self, test_case: Dict, case_index: int) -> None:
+        """执行单个测试用例"""
+        logger.info(f"开始执行测试用例 {case_index}: {test_case['用例名称']}")
+        
+        try:
+            
+            pre_test_steps = test_case['前置条件']
+            for step in pre_test_steps:
+                step = TransformUtils.process_step_key_value(step)
+                self.action.perform_action(step.key, step.value, page_name=self.system_name, menu_levels = {self.menu: self.submenu})
+                
+            pre_test_steps = test_case['测试步骤']
+            for step in pre_test_steps:
+                step = TransformUtils.process_step_key_value(step)
+                self.action.perform_action(step.key, step.value, page_name=self.system_name, menu_levels = {self.menu: self.submenu})
+            
+            pre_test_steps = test_case['断言']
+            for step in pre_test_steps:
+                step = TransformUtils.process_step_key_value(step)
+                # step.value 是预期值
+                result = self.action.assert_have_value(step.key, step.value, page_name=self.system_name, menu_levels = {self.menu: self.submenu})
+                self.excel_paser.update_excel_result(test_case['用例名称'], result)
+
+        except Exception as e:
+            logger.error(f"执行测试用例{case_index}: {test_case['用例名称']}失败: {e}")
+            return False
+
+        

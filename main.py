@@ -1,32 +1,29 @@
 import os
 import sys
 import logging
-from Test.TestExecute.automation import Automation
+from Automation.browser_automation import BrowserAutomation
+from Automation.test_automation import TestAutomation
+from Utils.logging_utils import LoggingUtils
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__))))
+# 添加脚本目录到 sys.path
+script_dir = os.path.abspath(os.path.dirname(__file__))
+sys.path.append(script_dir)
 
-
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
-    handlers=[
-        logging.StreamHandler(),  # Console output
-        logging.FileHandler('automation.log', encoding='utf-8')  # File output
-    ]
-)
-
-logger = logging.getLogger(__name__)  # 获取当前模块的 logger
-
+# 模块特定日志记录器
+logger = logging.getLogger(__name__)
 
 def main():
-
+    # 在 main 中初始化全局日志配置
+    LoggingUtils.setup_global_logging()  
     logger.info("程序启动")
-    automation = Automation()
-    automation.setup() # 登录权限系统
+
+    browser_automation = BrowserAutomation()
+    browser_automation.setup()
     try:
-        automation.run_automation()  # 根据配置的菜单和并发数进行自动化测试
+        test_automation = TestAutomation(browser_automation)
+        test_automation.run_automation()
     finally:
-        automation.cleanup()
+        browser_automation.cleanup()
         logger.info("程序结束")
 
 if __name__ == "__main__":

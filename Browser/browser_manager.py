@@ -46,12 +46,12 @@ class BrowserManager:
             if not browser_engine:
                 # 如果浏览器类型无效，则停止 Playwright 并抛出异常
                 self.playwright.stop()
-                raise ValueError(f"Unsupported browser type: {self.config.browser_type}")
+                raise ValueError(f"浏览器类型无效: {self.config.browser_type}")
             # 启动浏览器
             self.playwright_browser = browser_engine.launch(headless=self.config.headless, args=self.config.extra_args)
             return self  # 返回自身，支持链式调用
         except Exception as e:
-            logger.error(f"Error launching browser: {e}")  # 错误日志：启动浏览器时发生错误
+            logger.error(f"启动浏览器时发生错误: {e}")  # 错误日志：启动浏览器时发生错误
             raise
 
     def new_context(self, config: BrowserContextConfig = BrowserContextConfig()):

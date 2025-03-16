@@ -35,7 +35,7 @@ class ContextManager:
         try:
             # 创建唯一的上下文 ID 用于标识此浏览器上下文
             self.context_id = str(uuid.uuid4())
-            logger.debug(f'Initializing new browser context with id: {self.context_id}')
+            logger.debug(f'浏览器上下文: {self.context_id}')
             
             # 保持传入的浏览器实例
             self.playwright_browser = playwright_browser
@@ -50,21 +50,19 @@ class ContextManager:
                 record_har_path=os.path.join(config.trace_path, f'{self.context_id}.har') if config.trace_path else None,
                 record_har_url_filter=config.record_har_url_filter
             )
-            logger.info(f"Browser context with ID {self.context_id} initialized successfully.")
         except Exception as e:
-            logger.error(f"Failed to initialize browser context: {str(e)}")
-            raise RuntimeError("Browser context initialization failed.") from e
+            logger.error(f"创建浏览器上下文失败: {str(e)}")
+            raise RuntimeError("创建浏览器上下文失败.") from e
 
     def new_page(self):
         """创建新页面并返回 PageManager 实例
         该方法返回一个 PageManager 实例，便于在当前上下文中操作页面。
         """
         try:
-            logger.debug(f"Creating new page within context {self.context_id}")
             return PageManager(self.playwright_context)
         except Exception as e:
-            logger.error(f"Failed to create new page in context {self.context_id}: {str(e)}")
-            raise RuntimeError(f"Failed to create new page in context {self.context_id}.") from e
+            logger.error(f"创建新页面失败: {str(e)}")
+            raise RuntimeError(f"创建新页面失败.") from e
 
     def close(self):
         """关闭浏览器上下文
@@ -73,7 +71,7 @@ class ContextManager:
         try:
             if self.playwright_context:
                 self.playwright_context.close()
-                logger.info(f"Browser context {self.context_id} closed successfully.")
+                # logger.info(f"Browser context {self.context_id} closed successfully.")
         except Exception as e:
-            logger.error(f"Failed to close browser context {self.context_id}: {str(e)}")
-            raise RuntimeError(f"Failed to close browser context {self.context_id}.") from e
+            logger.error(f"关闭浏览器上下文失败 {self.context_id}: {str(e)}")
+            raise RuntimeError(f"关闭浏览器上下文失败 {self.context_id}.") from e
