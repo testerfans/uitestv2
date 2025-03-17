@@ -8,17 +8,25 @@ logger = logging.getLogger(__name__)
 class Action:
     """页面操作类，封装点击、输入、菜单操作和弹窗处理"""
 
-    def __init__(self, playwright_page: PageManager, analyzer: DOMElementAnalyzer):
-        self.page_manager: PageManager = playwright_page
+    def __init__(self, page_manager: PageManager, analyzer: DOMElementAnalyzer):
+        """初始化 Action 类"""
+        if not isinstance(page_manager, PageManager):
+            raise ValueError("page_manager 必须是 PageManager 实例")
+        if not isinstance(analyzer, DOMElementAnalyzer):
+            raise ValueError("analyzer 必须是 DOMElementAnalyzer 实例")
+        self.page_manager = page_manager
         self.analyzer = analyzer
-        # 操作方法映射
         self._action_handlers: Dict[str, Callable] = {
             '按钮': self.click,
+            'radio': self.click,
+            '链接': self.click,
+            '日期清空': self.click,
+            '分页按钮': self.click,
             '输入框': self.input_text,
-            "下拉框": self.input_text,
+            '下拉框': self.input_text,
             '菜单': self.click_menu,
             'popup': self.handle_popup,
-            'radio': self.click
+            '导入': self.upload,
         }
 
 
@@ -206,6 +214,16 @@ class Action:
     @DOMElementAnalyzer.extract_elements_decorator()
     def click_select(self):
         pass  # 未实现，保留占位符
+
+
+    @DOMElementAnalyzer.extract_elements_decorator()
+    def upload(self, text: str, value: str, locator: str = None, page_name: str = None, menu_levels: list = None):
+        try:
+            action_type, locator, states = self._ensure_element_actionable(text, page_name=page_name,menu_levels=menu_levels, strict=True)
+            self.page_manager.upload_file(value ,locator)
+        except Exception as e:
+            logger.error(f"上传文件失败 '{value}' 失败: {e}")
+            raise
 
 
 

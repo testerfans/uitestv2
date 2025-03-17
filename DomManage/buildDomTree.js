@@ -144,7 +144,8 @@
             case 'input':
                 if (isDateControl(element)) return '日期控件';
                 if (attributes['type'] === 'search') return '下拉框';
-                if (attributes['type'] !== 'search') return '输入框';
+                if (attributes['type'] === 'file') return '导入';
+                if (attributes['type'] !== 'search' && attributes['type'] !== 'file' ) return '输入框';
                 break;
             case 'textarea':
                 return '输入框';
@@ -196,7 +197,16 @@
             const formItem = element.closest('.ant-form-item');
             const selector = element.closest('.ant-select-selector');
             const placeholder = selector?.querySelector('.ant-select-selection-placeholder');
-            const label = formItem?.querySelector('.ant-form-item-label label');
+            let label = formItem?.querySelector('.ant-form-item-label label'); 
+            // 如果本身没有 label 就看下 const spaceItem = element.closest('.ant-space'); 有就找到下面第一个label , 有就重新赋值 label ,没有就算了
+            // 如果本身没有 label，就从 .ant-space 中找第一个 label
+            if (!label) {
+                const spaceItem = element.closest('.ant-space');
+                if (spaceItem) {
+                    const newLabel = spaceItem.querySelector('.ant-space-item .ant-form-item-label label');
+                    if (newLabel) label = newLabel; // 重新赋值 label
+                }
+            }
             return label ? `${getOwnText(label)}_${getOwnText(placeholder) || ''}`.trim() : getOwnText(placeholder) || null;
         }
         if (type === 'space') {
