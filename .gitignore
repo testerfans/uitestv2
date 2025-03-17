@@ -30,8 +30,3 @@ Log/X-PIMS/automation_20250317_133120.log
 Log/X-PIMS/automation_20250317_133509.log
 Log/X-PIMS/automation_20250317_144528.log
 Log/X-PIMS/automation_20250317_145848.log
-Browser/page_manager.py
-Controller/action.py
-Test/TestArrange/excel_parser.py
-Test/TestArrange/test_execution.py
-Test/TestData/X-PIMS/备件清单管理_备件换件_测试用例.xlsx

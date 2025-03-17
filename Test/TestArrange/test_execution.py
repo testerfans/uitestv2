@@ -55,15 +55,14 @@ class TestCaseExecutor:
                 self.action.perform_action(step.key, step.value, page_name=self.system_name, menu_levels = {self.menu: self.submenu})
             
             assertion_steps = test_case['断言']  # assertion_steps 为空，不执行 
-            if assertion_steps:
-                logger.debug(f"执行断言步骤，共 {len(assertion_steps)} 步")
-                assertion_results = []
-                for step in assertion_steps:
-                    step = TransformUtils.process_step_key_value(step)
-                    # step.value 是预期值
-                    result = self.action.assert_have_value(step.key, step.value, page_name=self.system_name, menu_levels = {self.menu: self.submenu})
-                    assertion_results.append(result)
-                self.excel_paser.update_excel_result(test_case['用例名称'], assertion_results)
+            logger.debug(f"执行断言步骤，共 {len(assertion_steps)} 步")
+            assertion_results = []
+            for step in assertion_steps:
+                step = TransformUtils.process_step_key_value(step)
+                # step.value 是预期值
+                result = self.action.assert_have_value(step.key, step.value, page_name=self.system_name, menu_levels = {self.menu: self.submenu})
+                assertion_results.append(result)
+            self.excel_paser.update_excel_result(test_case['用例名称'], assertion_results)
 
         except Exception as e:
             logger.error(f"执行测试用例{case_index}: {test_case['用例名称']}失败: {e}")
