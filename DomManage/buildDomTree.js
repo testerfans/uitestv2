@@ -105,6 +105,39 @@
         return dataTestId;
     }
 
+    function isElementClickable(element, type) {
+        const tagName = element.tagName.toLowerCase();
+    
+        // 检查 type 是否为 '标签' 或 '纯文本'
+        if (['标签', '纯文本'].includes(type)) {
+            return false;
+        }
+    
+        // 如果是 <a> 标签，检查 href 是否有效
+        if (tagName === 'a' && type === '数据项') {
+            return true;
+        }
+
+        if (tagName === 'a'){
+            const href = element.getAttribute('href');
+            if (!href || !href.trim()) {
+                return false;
+            }
+        }
+    
+        // 检查元素是否被禁用
+        if (isDisabled(element)) {
+            return false;
+        }
+    
+        // 如果是 <span> 标签，检查其内部的 <a> 标签是否禁用
+        if (tagName === 'span' && element.querySelector('a')?.getAttribute('disabled')) {
+            return false;
+        }
+    
+        return false;
+    }
+
     // === Element Type Detection ===
     function detectElementType(element, attributes, classList, tableContext) {
         /** Determines the type of an element based on its properties */
@@ -206,8 +239,28 @@
                     const newLabel = spaceItem.querySelector('.ant-space-item .ant-form-item-label label');
                     if (newLabel) label = newLabel; // 重新赋值 label
                 }
+               // 如果仍然没有 label，从 .ant-col 的同级前一个元素中找 label
+                if (!label) {
+                    const colParent = element.closest('.ant-form-item')?.closest('.ant-col');
+                    if (colParent) {
+                        const previousSibling = colParent.previousElementSibling; // .ant-col 的同级前一个元素
+                        if (previousSibling) {
+                            const newLabel = previousSibling.querySelector('.ant-form-item-label label');
+                            if (newLabel) {
+                                label = newLabel; // 重新赋值 label
+                            }
+                        }
+                    }
+                }
             }
-            return label ? `${getOwnText(label)}_${getOwnText(placeholder) || ''}`.trim() : getOwnText(placeholder) || null;
+            const labelText = getOwnText(label);
+            const placeholderText = getOwnText(placeholder);
+            // 如果 placeholderText 存在且非空，组合 label 和 placeholder，否则只返回 label 或 null
+            if (placeholderText) {
+                return labelText ? `${labelText}_${placeholderText}`.trim() : placeholderText;
+            } else {
+                return labelText || null;
+            }
         }
         if (type === 'space') {
             const tooltip = element.querySelector('.ant-tooltip-inner');
@@ -274,10 +327,7 @@
 
             if (TYPE_PREFIX_MAP[type]) text = `${TYPE_PREFIX_MAP[type]}${text}`;
 
-            const isClickable = !['标签', '纯文本'].includes(type) &&
-                               !(tagName === 'a' && (!element.getAttribute('href') || !element.href.trim())) &&
-                               !isDisabled(element) &&
-                               !(tagName === 'span' && element.querySelector('a')?.getAttribute('disabled'));
+            const isClickable = isElementClickable(element,type);
 
             const dataTestId = applyTestIdAndHighlight(element, indexRef[0], shouldHighlight);
 

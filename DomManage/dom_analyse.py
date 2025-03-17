@@ -210,7 +210,8 @@ class DOMElementAnalyzer:
             states = {
                 'readonly': element.get('readonly', False),
                 'isVisible': element.get('state', {}).get('isVisible', False),
-                'isEditable': element.get('state', {}).get('isEditable', False)
+                'isEditable': element.get('state', {}).get('isEditable', False),
+                'isClickable': element.get('state', {}).get('isClickable', False)
             }
             return action_type, locator, states
         except Exception as e:

@@ -196,12 +196,12 @@ class Action:
     def handle_popup(self, text: str, locator: str, page_name: str = None, menu_levels: list = None, timeout: int = 30000) -> 'Action':
         """处理弹窗并切换页面"""
         try:
+            action_type, locator, states = self._ensure_element_actionable(text, page_name=page_name, menu_levels= menu_levels,strict=True)
             with self.page_manager.page.expect_popup(timeout=timeout) as page_info:
                 self.page_manager.click_element(locator)
             if page_info.value:
                 self.page_manager.page = page_info.value
                 self.analyzer.update_page(self.page_manager)
-                self.page_manager.wait_for_load('domcontentloaded')
                 self.page_manager.wait_for_load()
                 logger.info(f"成功处理弹窗并切换到新页面 '{self.page_manager.page.url}'")
             else:

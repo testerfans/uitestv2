@@ -74,7 +74,7 @@ class ExcelTestCaseParser:
                         logger.error(f"{step_type} 列表解析失败: {e}")
                         parsed_data.append(TestStep(f"错误_{key}", f"列表解析失败: {e}"))
                 else:
-                    # 处理普通键值对，提取方括号内容
+                    # 处理普通键值对，提取方括号内容, 可能以 【 [ ( （ 开头，所以以这些开头的，strip后 [1:-1] 得到 value
                     bracket_match = re.search(r"\[(.*?)\]", value, re.DOTALL)
                     if bracket_match:
                         value = bracket_match.group(1).strip()
