@@ -128,7 +128,48 @@ class DOMElementAnalyzer:
         
         return self._get_element_locator(matching_elements[0])
 
+    def _find_element_by_similar_text(self, text: str, elem_type: Optional[str] = None) -> Optional[Dict]:
+        try:
+            if not self.elements:
+                # logger.error("元素列表为空，无法查找")
+                raise ValueError("元素列表为空，无法查找")
+            logger.debug(f"查找文本 '{text}' 的元素" + (f" (类型: {elem_type})" if elem_type else ""))
+            text_normalized = lambda e: (e.get('text', '') or e.get('textContent', '') or '').strip().replace(" ", "")
+            matches = [elem for elem in self.elements 
+                       if text_normalized(elem).startswith(text+"_") and (elem.get('type', '') == elem_type if elem_type else True)]
+            if not matches:
+                element = self._find_element_by_text(text)
+                return element
+            if len(matches) == 1:
+                logger.debug(f"找到唯一元素: {matches[0]}")
+                return matches[0]
+            visible_matches = [m for m in matches if m.get('state', {}).get('isVisible', False)]
+            if not visible_matches:
+                logger.error(f"找到多个文本 '{text}' 的元素，但均不可见")
+                raise ValueError(f"找到多个文本 '{text}' 的元素，但均不可见")
 
+            if len(visible_matches) == 1:
+                logger.debug(f"找到唯一可见元素: {visible_matches[0]}")
+                return visible_matches[0]
+
+            # 检查可点击性
+            clickable_matches = [m for m in visible_matches if m.get('state', {}).get('isClickable', False)]
+            if not clickable_matches:
+                logger.debug(f"找到多个可见元素，但无一可点击，返回第一个可见元素: {visible_matches[0]}")
+                return visible_matches[0]  # 如果没有可点击的，返回第一个可见的
+            if len(clickable_matches) > 1:
+                logger.error(f"找到多个文本 '{text}' 的可见且可点击元素")
+                raise ValueError(f"找到多个文本 '{text}' 的可见且可点击元素")
+            
+            logger.debug(f"找到唯一可点击元素: {clickable_matches[0]}")
+            return clickable_matches[0]
+                
+                # logger.debug(f"找到唯一可点击元素: {clickable_matches[0]}")
+                # return clickable_matches[0]
+        except Exception as e:
+            # logger.error(f"查找文本 '{text}' 的元素失败: {e}")
+            raise ValueError(f"查找文本 '{text}' 的元素失败: {e}")
+            
 
     def _find_element_by_text(self, text: str, elem_type: Optional[str] = None) -> Optional[Dict]:
         """根据文本查找唯一的元素。
@@ -201,10 +242,13 @@ class DOMElementAnalyzer:
             logger.error(f"生成定位器失败: {e}")
             raise ValueError(f"生成定位器失败: {e}")
 
-    def get_action_info(self, text: str):
+    def get_action_info(self, text: str, obscure_select:bool=False):
         """封装获取操作类型和定位器的逻辑。"""
         try:
-            element = self._find_element_by_text(text)
+            if obscure_select:
+                element = self._find_element_by_similar_text(text)
+            else:
+                element = self._find_element_by_text(text)
             action_type = "菜单" if "菜单" in element.get('type', '') else element.get('type', '')
             locator = self._get_element_locator(element)
             states = {

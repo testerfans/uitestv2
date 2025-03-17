@@ -27,17 +27,18 @@ class Action:
             '菜单': self.click_menu,
             'popup': self.handle_popup,
             '导入': self.upload,
+            '日期控件': self.input_text
         }
 
 
     def _ensure_element_actionable(self, text: str,  page_name: str = None, menu_levels:list = None,
-                                   strict: bool = True) -> Tuple[str, str, Dict]:
+                                   strict: bool = True, obscure_select = False) -> Tuple[str, str, Dict]:
         """确保元素可操作：检查可见性，若不可见则滑动查找。
         strict=True 时，滑动后仍不可见报错；strict=False 时，返回当前状态。
         返回操作类型、定位器和状态。
         """
         try:
-            action_type, locator, states = self.analyzer.get_action_info(text)
+            action_type, locator, states = self.analyzer.get_action_info(text,obscure_select=obscure_select)
             if not action_type or not locator:
                 logger.error(f"无法获取 '{text}' 的操作信息")
                 raise ValueError(f"未找到元素 '{text}' 或定位器无效")
@@ -56,7 +57,7 @@ class Action:
             logger.error(f"确保元素 '{text}' 可操作失败: {e}")
             raise
 
-    def assert_have_value(self, text: str, value: Any = None, page_name: str = None, menu_levels: list = None):
+    def assert_have_value(self, text: str, value: Any = None, page_name: str = None, menu_levels: list = None, obscure_select = False):
         try:
             # Ensure the element is actionable and get its locator and state
             if ',' in text: 
@@ -64,7 +65,7 @@ class Action:
                 row_num = text.split(',')[1].strip()
                 locator = self.analyzer.find_table_element(column_name,row_num)
             else:
-                action_type, locator, status = self.analyzer.get_action_info(text)
+                action_type, locator, status = self.analyzer.get_action_info(text, obscure_select = obscure_select)
             
             # Get the value from the element's locator
             element_value = self.page_manager.get_value(locator)
@@ -95,11 +96,15 @@ class Action:
             return result
 
 
-    def perform_action(self, text: str, value: Any = None, page_name: str = None, menu_levels:list = None) -> Any:
+    def perform_action(self, text: str, value: Any = None, page_name: str = None, menu_levels:list = None, obscure_select = False) -> Any:
         """根据文本执行相应操作，支持可选值和页面名称"""
         action_type = None
         try:
-            action_type, locator, status = self.analyzer.get_action_info(text)
+            # if '_' not in text and value:
+            #     result = self.analyzer.get_similar_action_info(text) # 像日期，可能返回两个 ， 其他是一个。 多于两个报错。 
+            action_type, locator, status = self.analyzer.get_action_info(text, obscure_select=obscure_select)
+            if action_type == '数据项' and status.get('isClickable', False):
+                action_type = "链接"
             handler = self._action_handlers.get(action_type)
             if not handler:
                 logger.error(f"未知的操作类型: '{action_type}'")
@@ -108,7 +113,7 @@ class Action:
                 if value is None:
                     logger.error(f"输入框操作需要提供 value 参数 (text: '{text}')")
                     raise ValueError(f"输入框操作需要提供 value 参数 (text: '{text}')")
-                handler(text, value, locator, page_name=page_name, menu_levels=menu_levels)
+                handler(text, value, locator, page_name=page_name, menu_levels=menu_levels, obscure_select=obscure_select)
             elif handler == self.click_menu:
                 # if not isinstance(value, dict):
                 #     logger.error(f"菜单操作需要提供字典形式的 value (text: '{text}')")
@@ -135,20 +140,20 @@ class Action:
             raise
 
     @DOMElementAnalyzer.extract_elements_decorator()
-    def input_text(self, text: str, value: str, locator: str = None, page_name: str = None, menu_levels: list = None) -> None:
+    def input_text(self, text: str, value: str, locator: str = None, page_name: str = None, menu_levels: list = None, obscure_select=False) -> None:
         """在指定元素中输入值，支持文本框和下拉框"""
         try:
-            action_type, locator, states = self._ensure_element_actionable(text, page_name=page_name,menu_levels=menu_levels, strict=True)
+            action_type, locator, states = self._ensure_element_actionable(text, page_name=page_name,menu_levels=menu_levels, strict=True, obscure_select = obscure_select)
             if states.get('readonly', False):
                 logger.debug(f"元素 '{text}' 为只读，移除 readonly 属性")
                 self.page_manager.execute_js("el => el.removeAttribute('readonly')",locator=locator)
                 self.analyzer.elements = self.analyzer.extract_dom_elements(page_name, menu_levels=menu_levels)
-                action_type, locator, states = self.analyzer.get_action_info(text)
+                action_type, locator, states = self.analyzer.get_action_info(text, obscure_select=obscure_select)
             if not states.get('isEditable', False):
                 logger.debug(f"元素 '{text}' 不可编辑，尝试点击激活")
                 self.page_manager.click_element(locator)
                 self.analyzer.elements = self.analyzer.extract_dom_elements(page_name, menu_levels=menu_levels)
-                action_type, locator, states = self.analyzer.get_action_info(text)
+                action_type, locator, states = self.analyzer.get_action_info(text, obscure_select=obscure_select)
                 if not states.get('isEditable', False):
                     # logger.warning(f"元素 '{text}' 仍不可编辑，尝试直接操作 value 元素")
                     value_action_type, value_locator, value_states = self._ensure_element_actionable(value, page_name=page_name,menu_levels=menu_levels, strict=True)

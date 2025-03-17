@@ -1,0 +1,56 @@
+2025-03-17 20:03:11,919 - MainThread - INFO - 程序启动
+2025-03-17 20:03:11,919 - MainThread - INFO - 加载配置文件成功
+2025-03-17 20:03:12,612 - MainThread - INFO - 启动 chromium 浏览器
+2025-03-17 20:03:13,179 - MainThread - INFO - 跳转到: https://test-admin.edianzu.cn/login
+2025-03-17 20:03:19,642 - MainThread - INFO - 正在登陆
+2025-03-17 20:03:24,445 - MainThread - INFO - 成功将值 'wuyue' 输入到文本为 '邮箱账号' 的元素中
+2025-03-17 20:03:30,728 - MainThread - INFO - 成功将值 '11223344aA' 输入到文本为 '请输入密码' 的元素中
+2025-03-17 20:03:38,537 - MainThread - WARNING - 网络未在 4000ms 内稳定，继续执行
+2025-03-17 20:03:38,547 - MainThread - INFO - 成功点击元素 (text: '登录')
+2025-03-17 20:03:41,749 - MainThread - INFO - 登录系统: X-PIMS
+2025-03-17 20:03:44,977 - MainThread - INFO - 成功处理弹窗并切换到新页面 'https://test-x-pims.edianzu.cn/#/business/index?jsonId=101'
+2025-03-17 20:03:48,276 - MainThread - INFO - 开始处理菜单 备件清单管理 -> 备件换件
+2025-03-17 20:03:49,950 - MainThread - INFO - 成功点击一级菜单 '备件清单管理' 和二级菜单 '备件换件'
+2025-03-17 20:03:53,172 - MainThread - INFO - 开始执行测试用例 for 备件清单管理 -> 备件换件
+2025-03-17 20:03:53,494 - MainThread - INFO - 开始解析 前置条件
+2025-03-17 20:03:53,495 - MainThread - INFO - 开始解析 测试步骤
+2025-03-17 20:03:53,497 - MainThread - INFO - 开始解析 断言
+2025-03-17 20:03:53,498 - MainThread - INFO - 开始解析 前置条件
+2025-03-17 20:03:53,498 - MainThread - INFO - 开始解析 测试步骤
+2025-03-17 20:03:53,499 - MainThread - INFO - 开始解析 断言
+2025-03-17 20:03:53,499 - MainThread - INFO - 成功加载 2 个测试用例从文件 Test\TestData\X-PIMS\备件清单管理_备件换件_测试用例.xlsx
+2025-03-17 20:03:53,499 - MainThread - INFO - 开始执行测试用例 1: 备件清单管理-备件换件: test-001
+2025-03-17 20:03:55,271 - MainThread - INFO - 成功点击元素 (text: '重置')
+2025-03-17 20:04:01,540 - MainThread - ERROR - 滚动元素失败: Locator.scroll_into_view_if_needed: Timeout 2897ms exceeded.
+Call log:
+  - attempting scroll into view action
+  -     2 × waiting for element to be stable
+  -       - element is not visible
+  -     - retrying scroll into view action
+  -     - waiting 20ms
+  -     2 × waiting for element to be stable
+  -       - element is not visible
+  -     - retrying scroll into view action
+  -       - waiting 100ms
+  -     4 × waiting for element to be stable
+  -       - element is not visible
+  -     - retrying scroll into view action
+  -       - waiting 500ms
+
+2025-03-17 20:04:13,138 - MainThread - INFO - 成功点击一级菜单 '用户管理' 和二级菜单 '供应商用户管理'
+2025-03-17 20:04:18,369 - MainThread - INFO - 成功点击元素 (text: '新建')
+2025-03-17 20:04:41,964 - MainThread - INFO - 成功将值 '12321321@qq.com' 输入到文本为 '邮箱账号' 的元素中
+2025-03-17 20:04:47,091 - MainThread - INFO - 成功点击元素 (text: '初始密码')
+2025-03-17 20:04:52,324 - MainThread - INFO - 成功点击元素 (text: '状态_禁用')
+2025-03-17 20:05:00,636 - MainThread - INFO - 成功将值 '1324134' 输入到文本为 '联系人_请输入联系人真实姓名' 的元素中
+2025-03-17 20:05:08,816 - MainThread - INFO - 成功将值 '18866668888' 输入到文本为 '手机号_请输入联系人手机号' 的元素中
+2025-03-17 20:05:12,154 - MainThread - ERROR - 执行测试用例1: 备件清单管理-备件换件: test-001失败: 执行操作 'None' 失败 (text: '确认', value: ): 获取文本 '确认' 的操作信息失败: 查找文本 '确认' 的元素失败: 未找到相似文本
+2025-03-17 20:05:12,155 - MainThread - INFO - 开始执行测试用例 2: 备件清单管理-备件换件: test-002
+2025-03-17 20:05:18,990 - MainThread - ERROR - 点击菜单 '{'备件清单管理': '收料通知单'}' 失败: 一级菜单 '备件清单管理' 不可见，无法点击
+2025-03-17 20:05:18,991 - MainThread - ERROR - 执行测试用例2: 备件清单管理-备件换件: test-002失败: 执行操作 '菜单' 失败 (text: '备件清单管理', value: 收料通知单): 一级菜单 '备件清单管理' 不可见，无法点击
+2025-03-17 20:05:18,991 - MainThread - INFO - 所有 2 个测试用例执行完成
+2025-03-17 20:05:18,991 - MainThread - INFO - 自动化测试运行完成
+2025-03-17 20:05:19,440 - MainThread - INFO - 浏览器关闭成功
+2025-03-17 20:05:19,457 - MainThread - INFO - Playwright 停止成功
+2025-03-17 20:05:19,458 - MainThread - INFO - 浏览器已关闭
+2025-03-17 20:05:19,458 - MainThread - INFO - 程序结束

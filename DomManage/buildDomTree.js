@@ -97,7 +97,7 @@
         try {
             element.setAttribute('data-test-id', dataTestId);
             if (shouldHighlight) {
-                element.style.border = `2px solid ${COLOR_POOL[index % COLOR_POOL.length]}`;
+                element.style.outline = `2px solid ${COLOR_POOL[index % COLOR_POOL.length]}`;
             }
         } catch (error) {
             console.warn(`Failed to apply data-test-id or highlight to ${element.tagName.toLowerCase()}: ${error.message}`);
@@ -133,6 +133,12 @@
         // 如果是 <span> 标签，检查其内部的 <a> 标签是否禁用
         if (tagName === 'span' && element.querySelector('a')?.getAttribute('disabled')) {
             return false;
+        }
+        if (type === '下拉框选项') {
+            return true;
+        }
+        if (type === '按钮'){
+            return true;
         }
     
         return false;

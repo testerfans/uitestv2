@@ -46,13 +46,13 @@ class TestCaseExecutor:
             logger.debug(f"执行前置条件，共 {len(pre_test_steps)} 步")
             for step in pre_test_steps:
                 step = TransformUtils.process_step_key_value(step)
-                self.action.perform_action(step.key, step.value, page_name=self.system_name, menu_levels = {self.menu: self.submenu})
+                self.action.perform_action(step.key, step.value, page_name=self.system_name, menu_levels = {self.menu: self.submenu}, obscure_select = True)
                 
             test_steps = test_case['测试步骤'] # test_steps 为空，不执行
             logger.debug(f"执行测试步骤，共 {len(test_steps)} 步")
             for step in test_steps:
                 step = TransformUtils.process_step_key_value(step)
-                self.action.perform_action(step.key, step.value, page_name=self.system_name, menu_levels = {self.menu: self.submenu})
+                self.action.perform_action(step.key, step.value, page_name=self.system_name, menu_levels = {self.menu: self.submenu}, obscure_select = True)
             
             assertion_steps = test_case['断言']  # assertion_steps 为空，不执行 
             logger.debug(f"执行断言步骤，共 {len(assertion_steps)} 步")
@@ -60,7 +60,7 @@ class TestCaseExecutor:
             for step in assertion_steps:
                 step = TransformUtils.process_step_key_value(step)
                 # step.value 是预期值
-                result = self.action.assert_have_value(step.key, step.value, page_name=self.system_name, menu_levels = {self.menu: self.submenu})
+                result = self.action.assert_have_value(step.key, step.value, page_name=self.system_name, menu_levels = {self.menu: self.submenu}, obscure_select = True)
                 assertion_results.append(result)
             self.excel_paser.update_excel_result(test_case['用例名称'], assertion_results)
 

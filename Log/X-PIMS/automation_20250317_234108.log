@@ -1,0 +1,7 @@
+2025-03-17 23:41:08,222 - MainThread - INFO - 程序启动
+2025-03-17 23:41:08,223 - MainThread - INFO - 加载配置文件成功
+2025-03-17 23:41:09,129 - MainThread - INFO - 启动 chromium 浏览器
+2025-03-17 23:41:10,280 - MainThread - INFO - 跳转到: https://test-admin.edianzu.cn/login
+2025-03-17 23:41:19,751 - MainThread - INFO - 正在登陆
+2025-03-17 23:41:24,564 - MainThread - INFO - 成功将值 'wuyue' 输入到文本为 '邮箱账号' 的元素中
+2025-03-17 23:41:30,800 - MainThread - INFO - 成功将值 '11223344aA' 输入到文本为 '请输入密码' 的元素中

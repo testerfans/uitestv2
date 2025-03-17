@@ -58,7 +58,14 @@ class ExcelTestCaseParser:
                 key = parts[0].strip() if parts else line.strip()
                 value = parts[1].strip() if len(parts) > 1 else ""
 
-                if key == "列表" and value.startswith("{") and value.endswith("}"):
+                bracket_pairs = {
+                        '【': '】',
+                        '[': ']',
+                        '(': ')',
+                        '（': '）'
+                    }
+
+                if key == "列表" and value.startswith("{") and value.endswith("}"): # '列表'： { ['单据号',1]: [13232412] }
                     # 解析嵌套列表
                     try:
                         list_content = value[1:-1].strip()  # 移除大括号
@@ -73,15 +80,38 @@ class ExcelTestCaseParser:
                     except Exception as e:
                         logger.error(f"{step_type} 列表解析失败: {e}")
                         parsed_data.append(TestStep(f"错误_{key}", f"列表解析失败: {e}"))
-                else:
-                    # 处理普通键值对，提取方括号内容, 可能以 【 [ ( （ 开头，所以以这些开头的，strip后 [1:-1] 得到 value
-                    bracket_match = re.search(r"\[(.*?)\]", value, re.DOTALL)
-                    if bracket_match:
-                        value = bracket_match.group(1).strip()
+                elif '_' in key: # '制单人_请输入制单人' ： 【ddasdasdsa】
+                    # 处理普通键值对，使用 startswith 和 endswith 提取括号内容
+                    for start_bracket, end_bracket in bracket_pairs.items():
+                        if value.startswith(start_bracket) and value.endswith(end_bracket):
+                            value = value[len(start_bracket):-len(end_bracket)].strip()
+                            break  # 找到匹配的括号后跳出循环
 
                     parsed_data.append(
                         TestStep(key, self._convert_value(value) if value else value)
                     )
+                elif '日期' in key:  # 这个后面再调整吧
+                    pattern = r"([【\[(（{].*?[\]】）}])-([【\[(（{].*?[\]】）}])"
+                    match = re.match(pattern, value)
+                    if match:
+                        start_part, end_part = match.groups()
+                        # 移除括号
+                        for start, end in bracket_pairs.items():
+                            if start_part.startswith(start) and start_part.endswith(end):
+                                start_date = start_part[len(start):-len(end)].strip()
+                            if end_part.startswith(start) and end_part.endswith(end):
+                                end_date = end_part[len(start):-len(end)].strip()
+                        parsed_data.append(TestStep(f"{key}_开始日期", self._convert_value(start_date)))
+                        parsed_data.append(TestStep(f"{key}_结束日期", self._convert_value(end_date)))
+                else:
+                    for start_bracket, end_bracket in bracket_pairs.items():
+                        if value.startswith(start_bracket) and value.endswith(end_bracket):
+                            value = value[len(start_bracket):-len(end_bracket)].strip()
+                            break  # 找到匹配的括号后跳出循环
+                    parsed_data.append(
+                        TestStep(key, self._convert_value(value) if value else value)
+                    )
+                    
             except Exception as e:
                 logger.error(f"{step_type} 解析行 '{line}' 失败: {e}")
                 parsed_data.append(TestStep(f"错误_{key}", f"解析失败: {e}"))
