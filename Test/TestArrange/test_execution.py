@@ -67,7 +67,7 @@ class TestCaseExecutor:
 
         except Exception as e:
             logger.error(f"执行测试用例{case_index}: {test_case['用例名称']}失败: {e}")
-            self.excel_paser.update_excel_result(test_case['用例名称'], f"执行测试用例{case_index}: {test_case['用例名称']}失败: {e}")
+            self.excel_paser.update_excel_result(test_case['用例名称'], [f"执行测试用例{case_index}: {test_case['用例名称']}失败: {e}"])
             return False
 
         
