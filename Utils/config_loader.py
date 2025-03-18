@@ -16,6 +16,7 @@ class ConfigLoader:
     OPEN_API_KEY = os.getenv("OPEN_API_KEY")
     TIMEOUT = int(os.getenv("TIMEOUT", 30))
     MAX_TOKENS = int(os.getenv("MAX_TOKENS", 4096))
+    ASSERT_DETAIL = os.getenv("ASSERT_DETAIL", False).lower()=='true'
 
     @staticmethod
     def validate():
