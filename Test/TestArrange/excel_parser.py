@@ -158,7 +158,7 @@ class ExcelTestCaseParser:
             test_cases = []
             for idx, row in df.iterrows():
                 test_name = row["用例名称"] if pd.notna(row["用例名称"]) else f"test-{idx:02d}"
-                full_test_name = f"{menu}-{submenu}: {test_name}"
+                full_test_name = f"{test_name}"
 
                 # 转换为字符串，确保 parse_test_steps 接收正确类型
                 pre_test_steps = self.parse_test_steps("前置条件", str(row.get("前置条件", "")))
@@ -244,44 +244,28 @@ class ExcelTestCaseParser:
             raise ValueError(f"Excel 文件不存在，无法更新: {self.excel_file}")
 
         try:
+            
             df = pd.read_excel(self.excel_file)
             
             # 确保必要的列存在
             if "测试结果" not in df.columns:
                 df["测试结果"] = ""
-            if "测试信息" not in df.columns:
-                df["测试信息"] = ""
             
             # 将列转换为字符串类型，避免类型冲突
             df["测试结果"] = df["测试结果"].astype(str)
-            df["测试信息"] = df["测试信息"].astype(str)
 
             # 如果 result 是列表，处理并合并结果
             if result is not None and isinstance(result, list):
-                # 提取 status 和 message 并用换行符连接
-                statuses = [r.get('status', 'unknown') for r in result if isinstance(r, dict)]
-                messages = [r.get('message', '') for r in result if isinstance(r, dict)]
-                
-                # 确定整体状态：优先级 error > failure > success
-                combined_status = 'success'
-                for status in statuses:
-                    if status == 'error':
-                        combined_status = 'error'
-                        break
-                    elif status == 'failure':
-                        combined_status = 'failure'
-                
                 # 用换行符连接所有状态和消息
-                status_text = '\n'.join(statuses)
-                message_text = '\n'.join(messages)
+                result_lines = [f"{item.get('status', '')}: {item.get('message', '')}" for item in result]
+                # 用换行符连接所有字符串
+                result_text = '\n'.join(result_lines)
             else:
                 # 如果 result 不是列表，保持空值或默认处理
-                status_text = ''
-                message_text = ''
+                result_text = ''
 
             # 更新对应行的测试结果和测试信息
-            df.loc[df["用例名称"] == test_name, "测试结果"] = status_text
-            df.loc[df["用例名称"] == test_name, "测试信息"] = message_text
+            df.loc[df["用例名称"] == test_name, "测试结果"] = result_text
             
             # 写入 Excel 文件
             df.to_excel(self.excel_file, index=False)
@@ -290,4 +274,6 @@ class ExcelTestCaseParser:
         except Exception as e:
             logger.error(f"更新测试结果到 {self.excel_file} 失败: {e}")
             raise ValueError(f"更新测试结果到 {self.excel_file} 失败: {e}")
+
+
 

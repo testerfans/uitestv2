@@ -74,7 +74,7 @@ class PageManager:
 
                 try:
                     elapsed_time = 0
-                    check_interval = 1500
+                    check_interval = 1200
                     while elapsed_time < max_timeout:
                         self.wait_for_timeout(check_interval)
                         elapsed_time += check_interval

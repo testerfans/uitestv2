@@ -42,6 +42,7 @@ class TestCaseExecutor:
         
         try:
             
+
             pre_test_steps = test_case['前置条件']   
             logger.debug(f"执行前置条件，共 {len(pre_test_steps)} 步")
             for step in pre_test_steps:
@@ -66,6 +67,7 @@ class TestCaseExecutor:
 
         except Exception as e:
             logger.error(f"执行测试用例{case_index}: {test_case['用例名称']}失败: {e}")
+            self.excel_paser.update_excel_result(test_case['用例名称'], f"执行测试用例{case_index}: {test_case['用例名称']}失败: {e}")
             return False
 
         

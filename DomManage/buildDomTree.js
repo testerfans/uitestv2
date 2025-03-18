@@ -48,8 +48,9 @@
         /** Checks if an element is visible and not obscured */
         if (!element) return false;
 
-        const style = window.getComputedStyle(element);
-        const rect = element.getBoundingClientRect();
+        const style = window.getComputedStyle(element); // 获取元素的计算样式（computed style），即浏览器最终应用到元素上的所有 CSS 属性。
+        // 返回一个 CSSStyleDeclaration 对象，包含诸如 display、visibility 等属性。
+        const rect = element.getBoundingClientRect(); // 返回元素的边界矩形信息（相对于视口的位置和大小）
 
         if (style.display === 'none' || style.visibility === 'hidden' || rect.width <= 0 || rect.height <= 0) {
             return false;
@@ -59,7 +60,18 @@
         if (isElementBehind) return false;
 
         const elementsUnder = document.elementsFromPoint(rect.left, rect.top);
-        return elementsUnder.length <= 1 || elementsUnder[0] === element;
+        // console.log('Elements under:', elementsUnder);
+
+        // 最顶层元素
+        // const el = elementsUnder[0];
+		for (let i = 0; i < elementsUnder.length; i++) {
+			const el = elementsUnder[i];
+			// 如果最顶层是 <a> 且不是目标元素的子元素，则认为有遮挡
+			if (el.tagName.toLowerCase() !== 'a' && element === el) {return true;}
+            else if (el.tagName.toLowerCase() !== 'a' && element !== el) {return false;}
+			else if (el.tagName.toLowerCase() === 'a' && element !== el) {continue;}
+			else if (el.tagName.toLowerCase() === 'a' && element === el) {return true;}
+    }
     }
 
     function isEditable(element) {
@@ -98,6 +110,9 @@
             element.setAttribute('data-test-id', dataTestId);
             if (shouldHighlight) {
                 element.style.outline = `2px solid ${COLOR_POOL[index % COLOR_POOL.length]}`;
+                // element.style.display = 'block'; // 确保显示
+                element.style.minHeight = '1px'; // 防止塌陷
+                element.parentElement.style.overflow = 'visible'; // 避免裁剪
             }
         } catch (error) {
             console.warn(`Failed to apply data-test-id or highlight to ${element.tagName.toLowerCase()}: ${error.message}`);
@@ -111,6 +126,9 @@
         // 检查 type 是否为 '标签' 或 '纯文本'
         if (['标签', '纯文本'].includes(type)) {
             return false;
+        }
+        if (['一级菜单', '二级菜单'].includes(type)) {
+            return true;
         }
     
         // 如果是 <a> 标签，检查 href 是否有效

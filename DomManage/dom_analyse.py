@@ -56,7 +56,7 @@ class DOMElementAnalyzer:
                     raise ValueError("截图保存失败")
 
             if remove_highlight_after and highlight_elements:
-                self.page.execute_js("document.querySelectorAll('[data-test-id]').forEach(elem => elem.style.border = '');")
+                self.page.execute_js("document.querySelectorAll('[data-test-id]').forEach(elem => elem.style.outline = '');")
 
 
             return elements
@@ -145,7 +145,7 @@ class DOMElementAnalyzer:
                 return matches[0]
             visible_matches = [m for m in matches if m.get('state', {}).get('isVisible', False)]
             if not visible_matches:
-                logger.error(f"找到多个文本 '{text}' 的元素，但均不可见")
+                # logger.error(f"找到多个文本 '{text}' 的元素，但均不可见")
                 raise ValueError(f"找到多个文本 '{text}' 的元素，但均不可见")
 
             if len(visible_matches) == 1:
@@ -197,7 +197,7 @@ class DOMElementAnalyzer:
             # 检查可见性
             visible_matches = [m for m in matches if m.get('state', {}).get('isVisible', False)]
             if not visible_matches:
-                logger.error(f"找到多个文本 '{text}' 的元素，但均不可见")
+                # logger.error(f"找到多个文本 '{text}' 的元素，但均不可见")
                 raise ValueError(f"找到多个文本 '{text}' 的元素，但均不可见")
 
             if len(visible_matches) == 1:

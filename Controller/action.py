@@ -63,7 +63,7 @@ class Action:
             if ',' in text: 
                 column_name = text.split(',')[0].strip()
                 row_num = text.split(',')[1].strip()
-                locator = self.analyzer.find_table_element(column_name,row_num)
+                locator = self.analyzer.find_table_element(column_name,int(row_num))
             else:
                 action_type, locator, status = self.analyzer.get_action_info(text, obscure_select = obscure_select)
             
