@@ -1,14 +1,29 @@
 import json
 import logging
 import os
+from dotenv import load_dotenv
 
 logger = logging.getLogger(__name__)
+load_dotenv()
 
 class ConfigLoader:
     """
     配置文件加载工具类
     该类负责加载 JSON 格式的配置文件并将配置转换为 Python 字典。
     """
+    BASE_URL = os.getenv("BASE_URL")
+    MODEL = os.getenv("MODEL")
+    OPEN_API_KEY = os.getenv("OPEN_API_KEY")
+    TIMEOUT = int(os.getenv("TIMEOUT", 30))
+    MAX_TOKENS = int(os.getenv("MAX_TOKENS", 4096))
+
+    @staticmethod
+    def validate():
+        """验证配置是否完整"""
+        required = ["BASE_URL", "MODEL", "OPEN_API_KEY"]
+        missing = [key for key in required if not getattr(ConfigLoader, key)]
+        if missing:
+            raise ValueError(f"Missing required config: {missing}")
 
     def load_config(config_path: str = "Config/config.json") -> dict:
         """加载配置文件"""
