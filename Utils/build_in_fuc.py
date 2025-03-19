@@ -127,6 +127,7 @@ class BuiltInMethods:
     def get_ssn():
         return BuiltInMethods.get_idcard()  # 默认使用身份证号模拟中国社会保障号
 
+
 class TestDataGenerator:
     def __init__(self):
         self.methods = {
