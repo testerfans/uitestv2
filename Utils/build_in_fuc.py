@@ -127,6 +127,9 @@ class BuiltInMethods:
     def get_ssn():
         return BuiltInMethods.get_idcard()  # 默认使用身份证号模拟中国社会保障号
 
+    @staticmethod
+    def create_sn_details():
+        pass
 
 class TestDataGenerator:
     def __init__(self):
@@ -155,7 +158,8 @@ class TestDataGenerator:
             'postcode': BuiltInMethods.get_postcode,
             'bankcard': BuiltInMethods.get_bankcard,
             'color': BuiltInMethods.get_color,
-            'ssn': BuiltInMethods.get_ssn
+            'ssn': BuiltInMethods.get_ssn,
+            '收料明细表': BuiltInMethods.create_sn_details
         }
         self.pattern = re.compile(r'@(\w+)(?:\((.*?)\))?')
 

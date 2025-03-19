@@ -6,8 +6,17 @@ from dataclasses import dataclass
 import pandas as pd
 from openpyxl import load_workbook
 from openpyxl.utils import get_column_letter
+from openpyxl.styles import Alignment
+from Utils.build_in_fuc import TestDataGenerator
 
 logger = logging.getLogger(__name__)
+"""
+    新增1： excel 中测试变量需要增加 name: @name 参数， 每次遇到，分析后， 开始执行 TestDataGenerator 中的 parse 方法， 生成变量
+            保存变量，遇到重复的 name 会进行覆盖。 在遇到 前置条件 或者 测试步骤 或者 断言 中的 ${@name} 自动将变量值传进去
+    新增2： 前置条件 或者 测试步骤 或者 断言 也可以增加变量 ， @name， 这个自动调用方法，
+    新增3： AI 断言
+
+"""
 
 @dataclass
 class TestStep:
@@ -27,17 +36,103 @@ class ExcelTestCaseParser:
         self.system_name = system_name
         self.test_data_dir = os.path.join("Test", "TestData", self.system_name)
         self.excel_file = None
+        self.bracket_pairs = {
+            '【': '】',
+            '[': ']',
+            '(': ')',
+            '（': '）'
+        }
+        self.context = {}  # 存储 @ 调用结果
+            # 解析器映射表
+        self.PARSERS = {
+            "列表": self._parse_list,
+            "创建日期": self._parse_date_range,
+        }
 
-    def parse_test_steps(self, step_type: str, test_steps: str) -> List[TestStep]:
+    def _extract_brackets(self, value: str) -> str:
+        """提取括号中的内容"""
+        for start, end in self.bracket_pairs.items():
+            if value.startswith(start) and value.endswith(end):
+                return value[len(start):-len(end)].strip()
+        return value
+    
+    def _parse_list(self, key: str, value: str) -> List[TestStep]:
+        """解析列表类型：'列表'： { ['单据号',1]: [13232412] }"""
+        try:
+            list_content = value[1:-1].strip()  # 移除大括号
+            item_pattern = r"(\[\s*[^,]+\s*,\s*\d+\s*\])\s*[：:]\s*\[(.*?)\]"
+            matches = re.findall(item_pattern, list_content, re.DOTALL)
+            return [TestStep(sub_key.strip(), self._convert_value(sub_value.strip())) 
+                    for sub_key, sub_value in matches]
+        except Exception as e:
+            return [TestStep(f"错误_{key}", f"列表解析失败: {e}")]
+        
+    def _parse_date_range(self, key: str, value: str) -> List[TestStep]:
+        """解析日期范围：'创建日期'：[2023-01-01]-[2023-12-31]"""
+        pattern = r"([【\[(（{].*?[\]】）}])-([【\[(（{].*?[\]】）}])"
+        match = re.match(pattern, value)
+        if match:
+            start_part, end_part = match.groups()
+            start_date = self._extract_brackets(start_part)
+            end_date = self._extract_brackets(end_part)
+            return [
+                TestStep(f"{key}_开始日期", self._convert_value(start_date)),
+                TestStep(f"{key}_结束日期", self._convert_value(end_date))
+            ]
+        return [TestStep(f"错误_{key}", f"日期范围解析失败: {value}")]
+    
+    def _parse_default(self, key: str, value: str) -> List[TestStep]:
+        """默认解析：提取括号内容或直接使用值"""
+        value = self._extract_brackets(value)
+        return [TestStep(key, self._convert_value(value) if value else value)]
+    
+    def _handle_at_reference(self, key: str, value: str, use_context: bool = False):
+        """处理 @ 开头的引用，例如 @get_current_date，返回字典"""
+        try:
+            # func_name = value[1:].strip()  # 移除 @ 前缀
+            result = TestDataGenerator().parse(value)
+            if use_context:
+                self.context[key] = result  # 存储结果到上下文，覆盖旧值
+                return []  # 仅更新上下文，不返回步骤
+            else:
+                # 返回 TestStep 格式的数据
+                return [TestStep(key, result)]  # 这里假设 TestStep 是一个类或数据结构
+        except Exception as e:
+            raise ValueError(f"错误_{key},@调用失败: {e}")
+        
+    def _handle_dollar_reference(self, key: str, value: str, use_context: bool = False) -> List[TestStep]:
+        """处理 $ 开头的引用，从上下文读取，例如 $previous_key"""
+        try:
+            ref_key = value[1:].strip()  # 移除 $ 前缀
+            if ref_key in self.context:
+                return [TestStep(key, self.context[ref_key])]
+            raise ValueError(f"错误_{key},$引用失败: 未找到 {ref_key} 的上下文数据")
+        except Exception as e:
+            raise ValueError(f"错误_{key},$解析失败: {e}")
+        
+    
+
+
+    # 值处理器映射表
+    VALUE_HANDLERS = {
+        "@": _handle_at_reference,
+        "$": _handle_dollar_reference,
+    }
+
+    def parse_test_steps(self, step_type: str, test_steps: str, use_context: bool = False) -> List[TestStep]:
         """
         从 Excel 单元格内容解析测试步骤。
 
-        Args:
-            step_type (str): 测试步骤类型（例如 "前置条件", "测试步骤", "断言"）。
-            test_steps (str): Excel 单元格中的原始字符串内容。
+        支持以下几类
+        菜单： 用户管理-供应商用户管理
+        新建
+        联系人_请输入联系人真实姓名： [1324134]
+        创建日期：【2025-01-01】-【2025-03-01】
 
-        Returns:
-            List[TestStep]: 解析后的测试步骤列表，空输入返回空列表。
+        email： @email
+        邮箱账号: ${@email}
+        制单人: @get_user
+
         """
         logger.info(f"开始解析 {step_type}")
         parsed_data = []
@@ -55,64 +150,25 @@ class ExcelTestCaseParser:
 
         for line in lines:
             try:
-                # 按第一个冒号（中文或英文）分割
-                parts = re.split(r"[：:]", line, maxsplit=1)
+                # 按第一个冒号分割
+                parts = line.split("：", 1) if "：" in line else line.split(":", 1)
                 key = parts[0].strip() if parts else line.strip()
-                value = parts[1].strip() if len(parts) > 1 else ""
+                value = parts[1].strip() if len(parts) > 1 else "" # [海兰电子]
 
-                bracket_pairs = {
-                        '【': '】',
-                        '[': ']',
-                        '(': ')',
-                        '（': '）'
-                    }
-
-                if key == "列表" and value.startswith("{") and value.endswith("}"): # '列表'： { ['单据号',1]: [13232412] }
-                    # 解析嵌套列表
-                    try:
-                        list_content = value[1:-1].strip()  # 移除大括号
-                        item_pattern = r"(\[\s*[^,]+\s*,\s*\d+\s*\])\s*[：:]\s*\[(.*?)\]"
-                        matches = re.findall(item_pattern, list_content, re.DOTALL)
-
-                        for sub_key, sub_value in matches:
-                            parsed_data.append(
-                                TestStep(sub_key.strip(), 
-                                        self._convert_value(sub_value.strip()))
-                            )
-                    except Exception as e:
-                        logger.error(f"{step_type} 列表解析失败: {e}")
-                        parsed_data.append(TestStep(f"错误_{key}", f"列表解析失败: {e}"))
-                elif '_' in key: # '制单人_请输入制单人' ： 【ddasdasdsa】
-                    # 处理普通键值对，使用 startswith 和 endswith 提取括号内容
-                    for start_bracket, end_bracket in bracket_pairs.items():
-                        if value.startswith(start_bracket) and value.endswith(end_bracket):
-                            value = value[len(start_bracket):-len(end_bracket)].strip()
-                            break  # 找到匹配的括号后跳出循环
-
-                    parsed_data.append(
-                        TestStep(key, self._convert_value(value) if value else value)
-                    )
-                elif '创建日期' == key:  # 这个后面再调整吧
-                    pattern = r"([【\[(（{].*?[\]】）}])-([【\[(（{].*?[\]】）}])"
-                    match = re.match(pattern, value)
-                    if match:
-                        start_part, end_part = match.groups()
-                        # 移除括号
-                        for start, end in bracket_pairs.items():
-                            if start_part.startswith(start) and start_part.endswith(end):
-                                start_date = start_part[len(start):-len(end)].strip()
-                            if end_part.startswith(start) and end_part.endswith(end):
-                                end_date = end_part[len(start):-len(end)].strip()
-                        parsed_data.append(TestStep(f"{key}_开始日期", self._convert_value(start_date)))
-                        parsed_data.append(TestStep(f"{key}_结束日期", self._convert_value(end_date)))
+                # 根据 value 的开头选择处理器
+                handler_key = next((k for k in self.VALUE_HANDLERS if value.startswith(k)), None)
+                if handler_key:
+                    handler = self.VALUE_HANDLERS[handler_key]
+                    result = handler(self, key, value, use_context)
+                    if result:
+                        parsed_data.extend(result)
                 else:
-                    for start_bracket, end_bracket in bracket_pairs.items():
-                        if value.startswith(start_bracket) and value.endswith(end_bracket):
-                            value = value[len(start_bracket):-len(end_bracket)].strip()
-                            break  # 找到匹配的括号后跳出循环
-                    parsed_data.append(
-                        TestStep(key, self._convert_value(value) if value else value)
-                    )
+                    # 选择解析器
+                    parser = self.PARSERS.get(key, self._parse_default) # 
+                    if '_' in key and key not in self.PARSERS: # '制单人_请输入制单人'
+                        parsed_data.extend(self._parse_default(key, value))
+                    else:
+                        parsed_data.extend(parser(key, value))
                     
             except Exception as e:
                 logger.error(f"{step_type} 解析行 '{line}' 失败: {e}")
@@ -163,20 +219,22 @@ class ExcelTestCaseParser:
                 full_test_name = f"{test_name}"
 
                 # 转换为字符串，确保 parse_test_steps 接收正确类型
-                pre_test_steps = self.parse_test_steps("前置条件", str(row.get("前置条件", "")))
-                test_steps = self.parse_test_steps("测试步骤", str(row.get("测试步骤", "")))
-                assert_infos = self.parse_test_steps("断言", str(row.get("断言", "")))
+                test_variables = self.parse_test_steps("测试变量", str(row.get("测试变量", "")), use_context = True)
+                pre_test_steps = self.parse_test_steps("前置条件", str(row.get("前置条件", "")), use_context = False)
+                test_steps = self.parse_test_steps("测试步骤", str(row.get("测试步骤", "")), use_context = False)
+                assert_infos = self.parse_test_steps("断言", str(row.get("断言", "")), use_context = False)
 
                 test_case = {
                     "用例名称": full_test_name,
                     "优先级": row.get("优先级", ""),
-                    "测试变量": row.get("测试变量", ""),
+                    # "测试变量": row.get("测试变量", ""),
                     "前置条件": pre_test_steps,
                     "测试步骤": test_steps,
                     "断言": assert_infos,
                 }
                 test_cases.append(test_case)
 
+            self.context.clear()
             logger.info(f"成功加载 {len(test_cases)} 个测试用例从文件 {self.excel_file}")
             return test_cases
         except Exception as e:
@@ -332,6 +390,10 @@ class ExcelTestCaseParser:
                         current_height = ws.row_dimensions[cell.row].height or 15
                         required_height = num_lines * 15
                         ws.row_dimensions[cell.row].height = max(current_height, required_height)
+
+                        # 设置自动换行和垂直对齐
+                        if num_lines > 1:
+                            cell.alignment = Alignment(wrap_text=True, vertical='top')
 
             # 设置列宽：加上余量，限制最大宽度
             for col_letter, max_length in column_widths.items():

@@ -36,5 +36,8 @@ Log/风控系统2.0/automation_20250318_182733.log
 Log/风控系统2.0/automation_20250318_182917.log
 Log/风控系统2.0/
 Utils/data_generator.py
-Test/TestData/X-PIMS/备件清单管理_备件换件_测试用例.xlsx
 Test/TestData/风控系统2.0/任务池_任务队列_测试用例.xlsx
+DomManage/__pycache__/dom_cleaner.cpython-313.pyc
+Utils/__pycache__/ai_assert.cpython-313.pyc
+Utils/__pycache__/build_in_fuc.cpython-313.pyc
+element_search_log.txt

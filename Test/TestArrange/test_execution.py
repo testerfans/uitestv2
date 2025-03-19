@@ -3,6 +3,8 @@ from typing import List, Dict
 from Controller.action import Action
 from Utils.other_tool import TransformUtils
 from Test.TestArrange.excel_parser import ExcelTestCaseParser
+# from DomManage.dom_cleaner import DOMCleaner
+# from Utils.ai_assert import AIAssert
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +30,11 @@ class TestCaseExecutor:
 
         for idx, test_case in enumerate(self.test_cases, 1):
             try:
-                if test_case['优先级'] == priority:
+                # 如果 priority 为空（None 或 ""），执行所有用例
+                if priority is None or priority == "":
+                    self._execute_single_case(test_case, idx)
+                # 否则只执行匹配优先级的用例
+                elif test_case['优先级'] == priority:
                     self._execute_single_case(test_case, idx)
                 else:
                     continue
@@ -61,7 +67,14 @@ class TestCaseExecutor:
             assertion_results = []
             for step in assertion_steps:
                 step = TransformUtils.process_step_key_value(step)
-                # step.value 是预期值
+                # if step.key == 'AI': # 这个可以采用异步方式吗? 等一起 update_excel_result
+                #     sample_content = ''
+                #     table_cleaner = DOMCleaner()
+                #     table_json =  table_cleaner.table_cleaner(sample_content)
+                #     checker = AIAssert()
+                #     result = checker.ai_assert(step.value, table_json)
+                #     assertion_results.append(result)
+                # else: # step.value 是预期值
                 result = self.action.assert_have_value(step.key, step.value, page_name=self.system_name, menu_levels = {self.menu: self.submenu}, obscure_select = True)
                 assertion_results.append(result)
             self.excel_paser.update_excel_result(test_case['用例名称'], assertion_results)
