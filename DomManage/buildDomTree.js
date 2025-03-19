@@ -46,101 +46,115 @@
 
 //------------------------------先注释掉这段代码------------------------------
 
-//    function isVisible(element) {
-//        /** Checks if an element is visible and not obscured */
-//        if (!element) return false;
-//
-//        const style = window.getComputedStyle(element); // 获取元素的计算样式（computed style），即浏览器最终应用到元素上的所有 CSS 属性。
-//        // 返回一个 CSSStyleDeclaration 对象，包含诸如 display、visibility 等属性。
-//        const rect = element.getBoundingClientRect(); // 返回元素的边界矩形信息（相对于视口的位置和大小）
-//
-//        if (style.display === 'none' || style.visibility === 'hidden' || rect.width <= 0 || rect.height <= 0) {
-//            return false;
-//        }
-//
-//        const isElementBehind = rect.top < 0 || rect.left < 0 || rect.bottom > window.innerHeight || rect.right > window.innerWidth;
-//        if (isElementBehind) return false;
-//
-//        const elementsUnder = document.elementsFromPoint(rect.left, rect.top);
-//        // console.log('Elements under:', elementsUnder);
-//
-//        // 最顶层元素
-//        // const el = elementsUnder[0];
-//		for (let i = 0; i < elementsUnder.length; i++) {
-//			const el = elementsUnder[i];
-//			// 如果最顶层是 <a> 且不是目标元素的子元素，则认为有遮挡
-//			if (el.tagName.toLowerCase() !== 'a' && element === el) {return true;}
-//            else if (el.tagName.toLowerCase() !== 'a' && element !== el) {return false;}
-//			else if (el.tagName.toLowerCase() === 'a' && element !== el) {continue;}
-//			else if (el.tagName.toLowerCase() === 'a' && element === el) {return true;}
-//    }
-//    }
+function isVisible(element) {
+        /** Checks if an element is visible and not obscured */
+        if (!element) return false;
+
+        const style = window.getComputedStyle(element);
+        const rect = element.getBoundingClientRect();
+
+        if (style.display === 'none' || style.visibility === 'hidden' || rect.width <= 0 || rect.height <= 0) {
+            return false;
+        }
+
+        const isElementBehind = rect.top < 0 || rect.left < 0 || rect.bottom > window.innerHeight || rect.right > window.innerWidth;
+        if (isElementBehind) return false;
+
+        const elementsUnder = document.elementsFromPoint(rect.left + window.scrollX, rect.top + window.scrollY);
+
+        let continueCount = 0;
+        const maxContinues = 3;
+
+        for (let i = 0; i < elementsUnder.length; i++) {
+            const el = elementsUnder[i];
+            console.log(`Layer ${i}:`, el.tagName, el === element ? 'Target' : 'Not target', 'Continue count:', continueCount);
+
+            if (el.tagName.toLowerCase() !== 'a' && element === el) {
+                console.log('Visible: Target found (non-a)');
+                return true; // 目标元素是非 <a>，可见
+            } else if (el.tagName.toLowerCase() !== 'a' && element !== el) {
+                continueCount++;
+                console.log('Continue (non-a), count:', continueCount);
+                if (continueCount > maxContinues) {
+                    console.log('Exceeded max layers');
+                    return false; // 非 <a> 遮挡超过 5 层
+                }
+                continue;
+            } else if (el.tagName.toLowerCase() === 'a' && element !== el) {
+                console.log('Continue (a), count unchanged');
+                continue; // <a> 不计入遮挡层数
+            } else if (el.tagName.toLowerCase() === 'a' && element === el) {
+                console.log('Visible: Target found (a)');
+                return true; // 目标元素是 <a>，可见
+            }
+        }
+    }
 
 //---------------------------------------------------------
 
-    const DOM_CACHE = {
-    boundingRects: new WeakMap(),
-    computedStyles: new WeakMap(),
-    clearCache: () => {
-        DOM_CACHE.boundingRects = new WeakMap();
-        DOM_CACHE.computedStyles = new WeakMap();
-    }
-};
-
-/**
- * 检查元素是否可见，并判断是否在最上层
- * @param {HTMLElement} element - 要检查的元素
- * @returns {boolean} - 元素是否可见且在最上层
- */
-function isVisible(element) {
-    if (!element) return false;
-
-    const style = getCachedComputedStyle(element);
-
-    // 基本可见性检查
-    const isBasicallyVisible = (
-        element.offsetWidth > 0 &&
-        element.offsetHeight > 0 &&
-        style.visibility !== "hidden" &&
-        style.display !== "none"
-    );
-
-    if (!isBasicallyVisible) return false;
-
-    // 获取元素边界矩形
-    const rect = element.getBoundingClientRect();
-
-    // 检查元素是否在视口中
-    const isInViewport = (
-        rect.top >= 0 &&
-        rect.left >= 0 &&
-        rect.bottom <= window.innerHeight &&
-        rect.right <= window.innerWidth
-    );
-
-    // 检查是否被其他元素遮挡
-    const elementAtPoint = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-    const isTopmost = elementAtPoint === element || element.contains(elementAtPoint);
-
-    return isInViewport && isTopmost;
-}
-
-function getCachedComputedStyle(element) {
-    if (!element) return null;
-
-    if (DOM_CACHE.computedStyles.has(element)) {
-        if (debugMode && PERF_METRICS) {
-            PERF_METRICS.cacheMetrics.computedStyleCacheHits++;
-        }
-        return DOM_CACHE.computedStyles.get(element);
-    }
-
-    const style = window.getComputedStyle(element);
-    if (style) {
-        DOM_CACHE.computedStyles.set(element, style);
-    }
-    return style;
-}
+//    const DOM_CACHE = {
+//    boundingRects: new WeakMap(),
+//    computedStyles: new WeakMap(),
+//    clearCache: () => {
+//        DOM_CACHE.boundingRects = new WeakMap();
+//        DOM_CACHE.computedStyles = new WeakMap();
+//    }
+//};
+//
+///**
+// * 检查元素是否可见，并判断是否在最上层
+// * @param {HTMLElement} element - 要检查的元素
+// * @returns {boolean} - 元素是否可见且在最上层
+// */
+//function isVisible(element) {
+//    if (!element) return false;
+//
+//    const style = getCachedComputedStyle(element);
+//
+//    // 基本可见性检查
+//    const isBasicallyVisible = (
+//        element.offsetWidth > 0 &&
+//        element.offsetHeight > 0 &&
+//        style.visibility !== "hidden" &&
+//        style.display !== "none"
+//    );
+//
+//    if (!isBasicallyVisible) return false;
+//
+//    // 获取元素边界矩形
+//    const rect = element.getBoundingClientRect();
+//
+//    // 检查元素是否在视口中
+//    const isInViewport = (
+//        rect.top >= 0 &&
+//        rect.left >= 0 &&
+//        rect.bottom <= window.innerHeight &&
+//        rect.right <= window.innerWidth
+//    );
+//
+//    // 检查是否被其他元素遮挡
+//    const elementAtPoint = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+//    const isTopmost = elementAtPoint === element || element.contains(elementAtPoint);
+//
+//    return isInViewport && isTopmost;
+//}
+//
+//function getCachedComputedStyle(element) {
+//    if (!element) return null;
+//
+//    if (DOM_CACHE.computedStyles.has(element)) {
+//        if (debugMode && PERF_METRICS) {
+//            PERF_METRICS.cacheMetrics.computedStyleCacheHits++;
+//        }
+//        return DOM_CACHE.computedStyles.get(element);
+//    }
+//
+//    const style = window.getComputedStyle(element);
+//    if (style) {
+//        DOM_CACHE.computedStyles.set(element, style);
+//    }
+//    return style;
+//}
 //---------------------------------------------------------
 
     function isEditable(element) {
