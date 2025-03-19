@@ -66,7 +66,7 @@ class AIChecker:
     def check_content(self, page_name, html_content):
         """调用 AI 检查内容"""
         # 清洗 DOM
-        cleaned_dom = cleaner.clean(html_content)
+        cleaned_dom = self.cleaner.clean(html_content)
         # 组装提示词
         system_prompt,user_prompt = self.build_prompt(page_name, cleaned_dom)
         # 组装AI交互消息
