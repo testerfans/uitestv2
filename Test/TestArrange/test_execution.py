@@ -1,9 +1,10 @@
 import logging
-import os
 from typing import List, Dict
 from Controller.action import Action
 from Utils.other_tool import TransformUtils
 from Test.TestArrange.excel_parser import ExcelTestCaseParser
+# from DomManage.dom_cleaner import DOMCleaner
+# from Utils.ai_assert import AIAssert
 
 logger = logging.getLogger(__name__)
 
@@ -21,7 +22,7 @@ class TestCaseExecutor:
         logger.debug(f"初始化 TestCaseExecutor，测试用例数量: {len(test_cases)}")
 
     # 这个有序能变成 pytest 参数化的形式吗，或者用pytest去收集测试用例
-    def execute(self) -> None:
+    def execute(self, priority) -> None:
         """执行所有测试用例"""
         if not self.test_cases:
             logger.warning("测试用例列表为空，无需执行")
@@ -29,7 +30,14 @@ class TestCaseExecutor:
 
         for idx, test_case in enumerate(self.test_cases, 1):
             try:
-                self._execute_single_case(test_case, idx)
+                # 如果 priority 为空（None 或 ""），执行所有用例
+                if priority is None or priority == "":
+                    self._execute_single_case(test_case, idx)
+                # 否则只执行匹配优先级的用例
+                elif test_case['优先级'] == priority:
+                    self._execute_single_case(test_case, idx)
+                else:
+                    continue
             except Exception as e:
                 logger.error(f"测试用例 {idx}: {test_case['用例名称']} 执行失败: {e}")
 
@@ -42,7 +50,6 @@ class TestCaseExecutor:
         
         try:
             
-
             pre_test_steps = test_case['前置条件']   
             logger.debug(f"执行前置条件，共 {len(pre_test_steps)} 步")
             for step in pre_test_steps:
@@ -60,7 +67,14 @@ class TestCaseExecutor:
             assertion_results = []
             for step in assertion_steps:
                 step = TransformUtils.process_step_key_value(step)
-                # step.value 是预期值
+                # if step.key == 'AI': # 这个可以采用异步方式吗? 等一起 update_excel_result
+                #     sample_content = ''
+                #     table_cleaner = DOMCleaner()
+                #     table_json =  table_cleaner.table_cleaner(sample_content)
+                #     checker = AIAssert()
+                #     result = checker.ai_assert(step.value, table_json)
+                #     assertion_results.append(result)
+                # else: # step.value 是预期值
                 result = self.action.assert_have_value(step.key, step.value, page_name=self.system_name, menu_levels = {self.menu: self.submenu}, obscure_select = True)
                 assertion_results.append(result)
             self.excel_paser.update_excel_result(test_case['用例名称'], assertion_results)
@@ -70,4 +84,6 @@ class TestCaseExecutor:
             self.excel_paser.update_excel_result(test_case['用例名称'], [f"执行测试用例{case_index}: {test_case['用例名称']}失败: {e}"])
             return False
 
+        finally:
+            self.excel_paser.beautify_excel_file()
         

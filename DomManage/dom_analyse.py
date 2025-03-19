@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+from datetime import datetime
 from typing import Dict, List, Optional
 import importlib.resources as resources
 from functools import wraps
@@ -17,6 +18,7 @@ class DOMElementAnalyzer:
         try:
             self.page = page
             self.elements: List[Dict] = []
+            self.log_file = "element_search_log.txt"  # 日志文件路径
         except Exception as e:
             logger.error(f"DOMElementAnalyzer 初始化失败: {e}")
             raise 
@@ -72,7 +74,7 @@ class DOMElementAnalyzer:
             self.elements = self.extract_dom_elements(page_name, menu_levels, 
                                                      highlight_elements, take_screenshots, 
                                                      remove_highlight_after)
-            return bool(self.elements)
+            return self
         except ValueError as e:
             return False
 
@@ -90,8 +92,9 @@ class DOMElementAnalyzer:
                 remove_highlight_after = kwargs.get('remove_highlight_after', True)
 
                 try:
-                    if hasattr(self, 'analyzer'):
+                    if hasattr(self, 'analyzer'): #self 是action 对象
                         logger.debug(f"装饰器触发元素提取: page_name='{page_name}', menu_levels={menu_levels}, remove_highlight_after={remove_highlight_after}")
+                        # self.page_manager.wait_for_timeout(1000) # 等待页面弹框出现后再开始加载，没有完全等待的话，有些会显示可见，可是应该是不可见的
                         self.analyzer.elements = self.analyzer.extract_dom_elements(
                             page_name, menu_levels, highlight_elements, take_screenshots, remove_highlight_after
                         )
@@ -146,6 +149,7 @@ class DOMElementAnalyzer:
             visible_matches = [m for m in matches if m.get('state', {}).get('isVisible', False)]
             if not visible_matches:
                 # logger.error(f"找到多个文本 '{text}' 的元素，但均不可见")
+                self._append_to_file(f"找到多个文本 '{text}' 的元素，但均不可见", matches)
                 raise ValueError(f"找到多个文本 '{text}' 的元素，但均不可见")
 
             if len(visible_matches) == 1:
@@ -155,10 +159,12 @@ class DOMElementAnalyzer:
             # 检查可点击性
             clickable_matches = [m for m in visible_matches if m.get('state', {}).get('isClickable', False)]
             if not clickable_matches:
-                logger.debug(f"找到多个可见元素，但无一可点击，返回第一个可见元素: {visible_matches[0]}")
+                # logger.debug(f"找到多个可见元素，但无一可点击，返回第一个可见元素: {visible_matches[0]}")
+                self._append_to_file("找到多个可见元素，但无一可点击", visible_matches)
                 return visible_matches[0]  # 如果没有可点击的，返回第一个可见的
             if len(clickable_matches) > 1:
-                logger.error(f"找到多个文本 '{text}' 的可见且可点击元素")
+                # logger.error(f"找到多个文本 '{text}' 的可见且可点击元素")
+                self._append_to_file(f"找到多个文本'{text}'的可见且可点击元素", clickable_matches)
                 raise ValueError(f"找到多个文本 '{text}' 的可见且可点击元素")
             
             logger.debug(f"找到唯一可点击元素: {clickable_matches[0]}")
@@ -188,6 +194,7 @@ class DOMElementAnalyzer:
 
             if not matches:
                 # logger.error(f"未找到文本 '{text}' 的元素" + (f" (类型: {elem_type})" if elem_type else ""))
+                self._append_to_file(f"未找到文本 '{text}' 的元素")
                 raise ValueError(f"未找到文本 '{text}' 的元素")
 
             if len(matches) == 1:
@@ -198,6 +205,7 @@ class DOMElementAnalyzer:
             visible_matches = [m for m in matches if m.get('state', {}).get('isVisible', False)]
             if not visible_matches:
                 # logger.error(f"找到多个文本 '{text}' 的元素，但均不可见")
+                self._append_to_file(f"找到多个文本 '{text}' 的元素，但均不可见", matches)
                 raise ValueError(f"找到多个文本 '{text}' 的元素，但均不可见")
 
             if len(visible_matches) == 1:
@@ -207,10 +215,12 @@ class DOMElementAnalyzer:
             # 检查可点击性
             clickable_matches = [m for m in visible_matches if m.get('state', {}).get('isClickable', False)]
             if not clickable_matches:
-                logger.debug(f"找到多个可见元素，但无一可点击，返回第一个可见元素: {visible_matches[0]}")
+                # logger.debug(f"找到多个可见元素，但无一可点击，返回第一个可见元素: {visible_matches[0]}")
+                self._append_to_file("找到多个可见元素，但无一可点击", visible_matches)
                 return visible_matches[0]  # 如果没有可点击的，返回第一个可见的
             if len(clickable_matches) > 1:
-                logger.error(f"找到多个文本 '{text}' 的可见且可点击元素")
+                # logger.error(f"找到多个文本 '{text}' 的可见且可点击元素")
+                self._append_to_file("找到多个文本的可见且可点击元素", clickable_matches)
                 raise ValueError(f"找到多个文本 '{text}' 的可见且可点击元素")
             
             logger.debug(f"找到唯一可点击元素: {clickable_matches[0]}")
@@ -284,5 +294,20 @@ class DOMElementAnalyzer:
             logger.debug(f"菜单映射 '{menu_mapping}' 验证通过")
             return True
         except Exception as e:
-            logger.error(f"验证菜单关系失败: {e}")
+            # logger.error(f"验证菜单关系失败: {e}")
             raise ValueError(f"验证菜单关系失败: {e}")
+        
+    
+    def _append_to_file(self, message: str, elements: list = None) -> None:
+        """将消息和元素信息追加写入到文件中"""
+        try:
+            with open(self.log_file, 'a', encoding='utf-8') as f:
+                log_entry = {
+                    "timestamp": datetime.now().isoformat(),
+                    "message": message
+                }
+                if elements is not None:
+                    log_entry["elements"] = elements  # 记录所有匹配元素的信息
+                f.write(json.dumps(log_entry, ensure_ascii=False) + "\n")
+        except Exception as e:
+            logger.error(f"写入文件 {self.log_file} 失败: {str(e)}")

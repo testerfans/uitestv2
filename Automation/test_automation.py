@@ -20,6 +20,7 @@ class TestAutomation:
         self.system_name = browser_automation.system_name
         self.action = browser_automation.action
         self.dom_analyzer = browser_automation.dom_analyzer
+        
 
     def run_automation(self) -> None:
         """运行自动化测试，支持并行菜单执行"""
@@ -77,12 +78,17 @@ class TestAutomation:
 
     def run_menu_tests(self, action: Action, menu: str, submenu: str, logger: logging.Logger) -> None:
         """为单个菜单顺序运行测试用例"""
-        logger.info(f"开始处理菜单 {menu} -> {submenu}")
-        menu_info = {menu: submenu}
-        self.dom_analyzer.validate_menu_relationship(menu_info)
-        action.perform_action(menu, submenu, page_name=self.system_name,menu_levels= menu_info)
-        logger.info(f"开始执行测试用例 for {menu} -> {submenu}")
-        excel_paser = ExcelTestCaseParser(self.system_name)
-        test_cases = excel_paser.load_test_cases(menu, submenu)
-        executor = TestCaseExecutor(excel_paser, action, test_cases, self.system_name, menu, submenu)  # 创建 TestCaseExecutor 实例
-        executor.execute()  # 执行测试用例
+        try:
+            self.priority =  self.config.get("测试用例执行", {}).get("优先级", {})
+            logger.info(f"开始处理菜单 {menu} -> {submenu}")
+            menu_info = {menu: submenu}
+            self.dom_analyzer.validate_menu_relationship(menu_info)
+            action.perform_action(menu, submenu, page_name=self.system_name,menu_levels= menu_info)
+            logger.info(f"开始执行测试用例 for {menu} -> {submenu}")
+            excel_paser = ExcelTestCaseParser(self.system_name)
+            test_cases = excel_paser.load_test_cases(menu, submenu)
+            executor = TestCaseExecutor(excel_paser, action, test_cases, self.system_name, menu, submenu)  # 创建 TestCaseExecutor 实例
+            executor.execute(self.priority)  # 执行测试用例
+        except Exception as e:
+            logger.error(f"{e}")  
+            raise  

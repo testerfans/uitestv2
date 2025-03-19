@@ -1,7 +1,7 @@
 import logging
 from typing import Optional, Dict, List, Any, Literal, Callable, Union
 from datetime import datetime
-from playwright.sync_api import BrowserContext as PlaywrightBrowserContext, Page, Locator
+from playwright.sync_api import BrowserContext as PlaywrightBrowserContext, Page, Locator, FileChooser
 from Utils.other_tool import FilePathGenerator
 import time
 from functools import wraps
@@ -255,20 +255,44 @@ class PageManager:
 
     @_wait_after_action
     def upload_file(self, locator: Locator, files: Union[str, List[str]]) -> None:
-        """上传文件到页面，支持单个或多个文件。"""
-        if not locator:
-            raise ValueError("提供的 locator 无效")
+        """
+        上传文件到页面，支持单个或多个文件。
+
+        Args:
+            locator (Locator): Playwright 定位器，用于触发文件选择器
+            files (Union[str, List[str]]): 文件路径字符串或列表
+
+        Raises:
+            ValueError: 如果 locator 或 files 无效，或文件上传失败
+        """
+        # 验证 locator
+        if not isinstance(locator, Locator):
+            raise ValueError("locator 必须是 Playwright Locator 对象")
+        # if not locator.element_handle():  # 检查 locator 是否绑定到有效元素
+        #     raise ValueError("locator 未绑定到页面上的有效元素")
+
+        # 转换和验证 files
         file_list = [files] if isinstance(files, str) else files
         if not file_list or not all(isinstance(f, str) for f in file_list):
             raise ValueError("files 参数必须是非空的文件路径字符串或列表")
+        # 检查文件是否存在
+        for file_path in file_list:
+            if not os.path.isfile(file_path):
+                raise ValueError(f"文件路径无效或不存在: {file_path}")
+
         try:
-            with self.page.expect_file_chooser() as fc_info:
+            # 监听文件选择器并点击
+            with self.page.expect_file_chooser(timeout=10000) as fc_info:
                 locator.click()
-            file_chooser = fc_info.value
+            file_chooser: FileChooser = fc_info.value
             file_chooser.set_files(file_list)
             logger.info(f"成功上传文件: {file_list}")
+        except TimeoutError:
+            logger.error(f"文件选择器未在预期时间内出现: locator={locator}")
+            raise ValueError("文件上传失败：未触发文件选择器")
         except Exception as e:
-            raise ValueError(f"上传文件失败: {e}")
+            logger.error(f"上传文件失败: {str(e)}", exc_info=True)
+            raise ValueError(f"上传文件失败: {str(e)}")
 
     def get_element_locator(self, selector: str, iframe_selector: Optional[str] = None) -> Optional[Locator]:
         """生成元素的 Playwright 定位器，支持 iframe。"""
