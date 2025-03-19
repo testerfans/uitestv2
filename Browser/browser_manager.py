@@ -84,7 +84,7 @@ class BrowserManager:
                 logger.info("浏览器关闭成功")  
             if self.playwright:
                 self.playwright.stop()  
-                logger.info("Playwright 停止成功")  
+                logger.info("Playwright 停止成功")   # 这个页面关闭了，程序好像没有终止
         except Exception as e:
             logger.error(f"关闭浏览器时发生错误: {e}")  
             raise

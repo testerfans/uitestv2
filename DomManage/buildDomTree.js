@@ -47,32 +47,47 @@
     function isVisible(element) {
         /** Checks if an element is visible and not obscured */
         if (!element) return false;
-
-        const style = window.getComputedStyle(element); // 获取元素的计算样式（computed style），即浏览器最终应用到元素上的所有 CSS 属性。
-        // 返回一个 CSSStyleDeclaration 对象，包含诸如 display、visibility 等属性。
-        const rect = element.getBoundingClientRect(); // 返回元素的边界矩形信息（相对于视口的位置和大小）
-
+    
+        const style = window.getComputedStyle(element);
+        const rect = element.getBoundingClientRect();
+    
         if (style.display === 'none' || style.visibility === 'hidden' || rect.width <= 0 || rect.height <= 0) {
             return false;
         }
-
+    
         const isElementBehind = rect.top < 0 || rect.left < 0 || rect.bottom > window.innerHeight || rect.right > window.innerWidth;
         if (isElementBehind) return false;
-
-        const elementsUnder = document.elementsFromPoint(rect.left, rect.top);
-        // console.log('Elements under:', elementsUnder);
-
-        // 最顶层元素
-        // const el = elementsUnder[0];
-		for (let i = 0; i < elementsUnder.length; i++) {
-			const el = elementsUnder[i];
-			// 如果最顶层是 <a> 且不是目标元素的子元素，则认为有遮挡
-			if (el.tagName.toLowerCase() !== 'a' && element === el) {return true;}
-            else if (el.tagName.toLowerCase() !== 'a' && element !== el) {return false;}
-			else if (el.tagName.toLowerCase() === 'a' && element !== el) {continue;}
-			else if (el.tagName.toLowerCase() === 'a' && element === el) {return true;}
+    
+        const elementsUnder = document.elementsFromPoint(rect.left + window.scrollX, rect.top + window.scrollY);
+    
+        let continueCount = 0;
+        const maxContinues = 3;
+    
+        for (let i = 0; i < elementsUnder.length; i++) {
+            const el = elementsUnder[i];
+            console.log(`Layer ${i}:`, el.tagName, el === element ? 'Target' : 'Not target', 'Continue count:', continueCount);
+    
+            if (el.tagName.toLowerCase() !== 'a' && element === el) {
+                console.log('Visible: Target found (non-a)');
+                return true; // 目标元素是非 <a>，可见
+            } else if (el.tagName.toLowerCase() !== 'a' && element !== el) {
+                continueCount++;
+                console.log('Continue (non-a), count:', continueCount);
+                if (continueCount > maxContinues) {
+                    console.log('Exceeded max layers');
+                    return false; // 非 <a> 遮挡超过 5 层
+                }
+                continue;
+            } else if (el.tagName.toLowerCase() === 'a' && element !== el) {
+                console.log('Continue (a), count unchanged');
+                continue; // <a> 不计入遮挡层数
+            } else if (el.tagName.toLowerCase() === 'a' && element === el) {
+                console.log('Visible: Target found (a)');
+                return true; // 目标元素是 <a>，可见
+            }
+        }
     }
-    }
+    
 
     function isEditable(element) {
         /** Determines if an element is editable */
@@ -119,7 +134,7 @@
         }
         return dataTestId;
     }
-
+    // 后续修改一下，先使用js判断是否可以点击，再根据自定义规则去进行判断
     function isElementClickable(element, type) {
         const tagName = element.tagName.toLowerCase();
     
@@ -127,7 +142,7 @@
         if (['标签', '纯文本'].includes(type)) {
             return false;
         }
-        if (['一级菜单', '二级菜单'].includes(type)) {
+        if (['一级菜单', '二级菜单', '下拉框'].includes(type)) {
             return true;
         }
     
@@ -169,7 +184,7 @@
 
         switch (tagName) {
             case 'div':
-                if (attributes['data-menu-id']) return '一级菜单';
+                if (attributes['data-menu-id'] || classList.includes('el-submenu__title') ) return '一级菜单'; // 加了个风控系统的
                 if (classList.includes('ant-select-selector') && !element.querySelector('input')) return '每页条数';
                 if (attributes['role'] === 'tab') return 'Tab标签页';
                 if (classList.includes('ant-space-item') && !element.querySelector('button') && !element.querySelector('a')) return 'space';
@@ -177,7 +192,7 @@
                 if (classList.includes('rc-virtual-list')) return '下拉框滑框';
                 break;
             case 'li':
-                if (attributes['data-menu-id']) return '二级菜单';
+                if (attributes['data-menu-id']|| (attributes['role']==='menuitem' && classList.includes('el-menu-item')) ) return '二级菜单'; // 加了个风控系统的
                 if (attributes['tabindex']) return '分页按钮';
                 if (element.querySelector('button')) return '按钮';
                 if (getOwnText(element)) return '分页总数';
@@ -201,13 +216,30 @@
             case 'input':
                 if (isDateControl(element)) return '日期控件';
                 if (attributes['type'] === 'search') return '下拉框';
-                if (attributes['type'] === 'file') return '导入';
-                if (attributes['type'] !== 'search' && attributes['type'] !== 'file' ) return '输入框';
+                // if (attributes['type'] === 'file') return '导入'; 这个没有占位符和直接文本 和button是同级的
+                const td = element.closest('td');
+				if (td) {
+					const tr = td.closest('tr.ant-table-row');
+					if (tr) {
+						const columnIndex = Array.from(tr.children).indexOf(td);
+						console.log('columnIndex:', columnIndex);
+						tableContext.columnIndices[tableContext.currentTableId] = columnIndex + 1;
+						return '数据项';
+						}
+					}
+                if (attributes['type'] !== 'search' && attributes['type'] !== 'file' && !td ) return '输入框';
                 break;
             case 'textarea':
                 return '输入框';
             case 'button':
+                const prevSibling = element.previousElementSibling;
+                if (prevSibling && 
+                    prevSibling.tagName.toLowerCase() === 'input' && 
+                    prevSibling.getAttribute('type') === 'file') {
+                    return '上传';
+                } 
                 return '按钮';
+                break;
             case 'a':
                 if (classList.includes('toggle-icon')) return 'toggle';
                 if (element.closest('td')) {
@@ -326,6 +358,14 @@
             return `${labelText}_${getDeepText(element)}`.trim();
         }
         if (type === '表格') return null;
+        if (type === '数据项') {
+			const tagName = element.tagName.toLowerCase();
+			if (tagName === 'input') {
+				return getOwnText(element) || element.getAttribute('placeholder') || '';
+			} else if (tagName === 'a') {
+				return getOwnText(element) || '';
+			}
+		}
         return getOwnText(element) || textContent || null;
     }
 
@@ -336,6 +376,7 @@
         const elements = root.getElementsByTagName('*');
 
         for (const element of elements) {
+            const subtype = []; // 定义 subtype 数组
             const tagName = element.tagName.toLowerCase();
             const classList = Array.from(element.classList);
             const attributes = getAttributes(element);
@@ -371,6 +412,12 @@
             const rowIndex = type === '数据项' && tableContext.currentTableId
                 ? tableContext.rowIndices[tableContext.currentTableId] + 1
                 : null;
+
+            if (type === '数据项') {
+                if (tagName === 'input') subtype.push('输入框');
+                else if (tagName === 'a') subtype.push('链接');
+                else subtype.push('其他');
+            }
 
             result.push({
                 tagName,

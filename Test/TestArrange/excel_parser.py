@@ -1,9 +1,11 @@
 import logging
 import re
 import os
-from typing import Dict, List, Optional
+from typing import Dict, List
 from dataclasses import dataclass
 import pandas as pd
+from openpyxl import load_workbook
+from openpyxl.utils import get_column_letter
 
 logger = logging.getLogger(__name__)
 
@@ -90,7 +92,7 @@ class ExcelTestCaseParser:
                     parsed_data.append(
                         TestStep(key, self._convert_value(value) if value else value)
                     )
-                elif '日期' in key:  # 这个后面再调整吧
+                elif '创建日期' == key:  # 这个后面再调整吧
                     pattern = r"([【\[(（{].*?[\]】）}])-([【\[(（{].*?[\]】）}])"
                     match = re.match(pattern, value)
                     if match:
@@ -256,9 +258,18 @@ class ExcelTestCaseParser:
 
             # 如果 result 是列表，处理并合并结果
             if result is not None and isinstance(result, list):
-                # 用换行符连接所有状态和消息
-                result_lines = [f"{item.get('status', '')}: {item.get('message', '')}" for item in result]
-                # 用换行符连接所有字符串
+                # 检查列表中的元素类型
+                result_lines = []
+                for item in result:
+                    if isinstance(item, dict):
+                        # 正常情况：字典
+                        result_lines.append(f"{item.get('status', '')}: {item.get('message', '')}")
+                    elif isinstance(item, str):
+                        # 兼容字符串：直接使用，或尝试解析
+                        result_lines.append(item)
+                    else:
+                        logger.warning(f"result 中元素类型无效: {type(item)}，值: {item}")
+                        result_lines.append(f"无效项: {item}")
                 result_text = '\n'.join(result_lines)
             else:
                 # 如果 result 不是列表，保持空值或默认处理
@@ -272,8 +283,82 @@ class ExcelTestCaseParser:
             logger.info(f"成功更新测试结果到 {self.excel_file}: {test_name}")
 
         except Exception as e:
-            logger.error(f"更新测试结果到 {self.excel_file} 失败: {e}")
+            # logger.error(f"更新测试结果到 {self.excel_file} 失败: {e}")
             raise ValueError(f"更新测试结果到 {self.excel_file} 失败: {e}")
 
+    def beautify_excel_file(self, output_file: str = None) -> None:
+        """
+        读取 Excel 文件并美化格式，根据文本内容自动调整行高和列宽。
 
+        Args:
+            excel_file (str): 输入的 Excel 文件路径
+            output_file (str, optional): 输出文件路径，如果为空则覆盖原文件
 
+        Raises:
+            ValueError: 如果文件路径无效或文件不存在
+        """
+        # 输入验证
+        if not isinstance(self.excel_file, str) or not self.excel_file:
+            logger.error(f"excel_file 无效: {self.excel_file}")
+            raise ValueError(f"excel_file 必须是非空的字符串，当前值为: {self.excel_file}")
+        
+        if not os.path.exists(self.excel_file):
+            logger.warning(f"Excel 文件不存在: {self.excel_file}")
+            raise ValueError(f"Excel 文件不存在: {self.excel_file}")
+
+        # 如果未指定输出文件，默认覆盖原文件
+        output_file = output_file if output_file else self.excel_file
+
+        try:
+            # 加载 Excel 文件
+            wb = load_workbook(self.excel_file)
+            ws = wb.active  # 默认处理第一个工作表
+
+            # 遍历所有单元格，调整行高和列宽
+            column_widths = {}
+            for row in ws.rows:
+                for cell in row:
+                    if cell.value:
+                        # 分割文本为多行
+                        cell_lines = str(cell.value).split('\n')
+                        num_lines = len(cell_lines)
+                        
+                        # 计算列宽：取最长行的字符数
+                        col_letter = get_column_letter(cell.column)
+                        max_line_length = max(len(line) for line in cell_lines)
+                        column_widths[col_letter] = max(column_widths.get(col_letter, 0), max_line_length)
+
+                        # 设置行高：根据行数调整（每行约 15 单位）
+                        current_height = ws.row_dimensions[cell.row].height or 15
+                        required_height = num_lines * 15
+                        ws.row_dimensions[cell.row].height = max(current_height, required_height)
+
+            # 设置列宽：加上余量，限制最大宽度
+            for col_letter, max_length in column_widths.items():
+                adjusted_width = max_length + 2  # 增加 2 个字符的余量
+                ws.column_dimensions[col_letter].width = min(adjusted_width, 100)  # 最大宽度 100
+
+            # 保存调整后的文件
+            wb.save(output_file)
+            logger.info(f"成功美化 Excel 文件: {output_file}")
+
+        except Exception as e:
+            logger.error(f"美化 Excel 文件失败: {self.excel_file}, 错误: {e}", exc_info=True)
+            raise ValueError(f"美化 Excel 文件失败: {self.excel_file}, 错误: {e}")
+    
+
+# if __name__ == "__main__":
+#     # 示例 Excel 文件
+#     import pandas as pd
+#     excel_file = "Test/TestData/X-PIMS/备件清单管理_备件换件_测试用例.xlsx"
+    
+#     # 创建测试文件
+#     if not os.path.exists(excel_file):
+#         df = pd.DataFrame({
+#             "用例名称": ["test1", "test2"],
+#             "测试结果": ["PASS: 登录成功\nFAIL: 密码错误\nSKIP: 跳过测试", "PASS: 操作完成"]
+#         })
+#         df.to_excel(excel_file, index=False)
+
+#     # 美化 Excel 文件
+#     beautify_excel_file(excel_file)

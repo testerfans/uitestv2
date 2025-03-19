@@ -1,7 +1,8 @@
 import logging
-from typing import Optional, Dict, Any, Callable, Tuple
+from typing import  Dict, Any, Callable, Tuple
 from Browser.page_manager import PageManager
 from DomManage.dom_analyse import DOMElementAnalyzer
+from playwright.sync_api import  Locator
 
 logger = logging.getLogger(__name__)
 
@@ -26,8 +27,10 @@ class Action:
             '下拉框': self.input_text,
             '菜单': self.click_menu,
             'popup': self.handle_popup,
-            '导入': self.upload,
-            '日期控件': self.input_text
+            # '导入': self.upload,
+            '日期控件': self.input_text,
+            '上传': self.upload,
+            '下载': self.download
         }
 
 
@@ -121,6 +124,8 @@ class Action:
                 handler({text: value}, locator, page_name=page_name, menu_levels=menu_levels)
             elif handler == self.handle_popup:
                 return handler(text, locator, page_name=page_name, menu_levels=menu_levels)
+            elif handler == self.upload:
+                handler(text, value, page_name=page_name, menu_levels=menu_levels)
             else:
                 handler(text, locator, page_name=page_name, menu_levels=menu_levels)
             return self
@@ -222,14 +227,17 @@ class Action:
 
 
     @DOMElementAnalyzer.extract_elements_decorator()
-    def upload(self, text: str, value: str, locator: str = None, page_name: str = None, menu_levels: list = None):
+    def upload(self, text: str, value: str, page_name: str = None, menu_levels: list = None):
         try:
             action_type, locator, states = self._ensure_element_actionable(text, page_name=page_name,menu_levels=menu_levels, strict=True)
-            self.page_manager.upload_file(value ,locator)
+            self.page_manager.upload_file(locator, files=value)
         except Exception as e:
             logger.error(f"上传文件失败 '{value}' 失败: {e}")
             raise
-
+    
+    @DOMElementAnalyzer.extract_elements_decorator()
+    def download():
+        pass
 
 
 

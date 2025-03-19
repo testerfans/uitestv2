@@ -1,5 +1,4 @@
 import logging
-import os
 from typing import List, Dict
 from Controller.action import Action
 from Utils.other_tool import TransformUtils
@@ -21,7 +20,7 @@ class TestCaseExecutor:
         logger.debug(f"初始化 TestCaseExecutor，测试用例数量: {len(test_cases)}")
 
     # 这个有序能变成 pytest 参数化的形式吗，或者用pytest去收集测试用例
-    def execute(self) -> None:
+    def execute(self, priority) -> None:
         """执行所有测试用例"""
         if not self.test_cases:
             logger.warning("测试用例列表为空，无需执行")
@@ -29,7 +28,10 @@ class TestCaseExecutor:
 
         for idx, test_case in enumerate(self.test_cases, 1):
             try:
-                self._execute_single_case(test_case, idx)
+                if test_case['优先级'] == priority:
+                    self._execute_single_case(test_case, idx)
+                else:
+                    continue
             except Exception as e:
                 logger.error(f"测试用例 {idx}: {test_case['用例名称']} 执行失败: {e}")
 
@@ -42,7 +44,6 @@ class TestCaseExecutor:
         
         try:
             
-
             pre_test_steps = test_case['前置条件']   
             logger.debug(f"执行前置条件，共 {len(pre_test_steps)} 步")
             for step in pre_test_steps:
@@ -70,4 +71,6 @@ class TestCaseExecutor:
             self.excel_paser.update_excel_result(test_case['用例名称'], [f"执行测试用例{case_index}: {test_case['用例名称']}失败: {e}"])
             return False
 
+        finally:
+            self.excel_paser.beautify_excel_file()
         
