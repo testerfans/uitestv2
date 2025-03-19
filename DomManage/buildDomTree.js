@@ -44,51 +44,68 @@
         );
     }
 
-//------------------------------先注释掉这段代码------------------------------
 
-function isVisible(element) {
-        /** Checks if an element is visible and not obscured */
-        if (!element) return false;
-
-        const style = window.getComputedStyle(element);
+    function isOnTheVisible(element) {
         const rect = element.getBoundingClientRect();
-
-        if (style.display === 'none' || style.visibility === 'hidden' || rect.width <= 0 || rect.height <= 0) {
-            return false;
-        }
-
-        const isElementBehind = rect.top < 0 || rect.left < 0 || rect.bottom > window.innerHeight || rect.right > window.innerWidth;
-        if (isElementBehind) return false;
-
-        const elementsUnder = document.elementsFromPoint(rect.left + window.scrollX, rect.top + window.scrollY);
-
-        let continueCount = 0;
-        const maxContinues = 3;
-
-        for (let i = 0; i < elementsUnder.length; i++) {
-            const el = elementsUnder[i];
-            console.log(`Layer ${i}:`, el.tagName, el === element ? 'Target' : 'Not target', 'Continue count:', continueCount);
-
-            if (el.tagName.toLowerCase() !== 'a' && element === el) {
-                console.log('Visible: Target found (non-a)');
-                return true; // 目标元素是非 <a>，可见
-            } else if (el.tagName.toLowerCase() !== 'a' && element !== el) {
-                continueCount++;
-                console.log('Continue (non-a), count:', continueCount);
-                if (continueCount > maxContinues) {
-                    console.log('Exceeded max layers');
-                    return false; // 非 <a> 遮挡超过 5 层
-                }
-                continue;
-            } else if (el.tagName.toLowerCase() === 'a' && element !== el) {
-                console.log('Continue (a), count unchanged');
-                continue; // <a> 不计入遮挡层数
-            } else if (el.tagName.toLowerCase() === 'a' && element === el) {
-                console.log('Visible: Target found (a)');
-                return true; // 目标元素是 <a>，可见
-            }
-        }
+        return rect.width > 0 && rect.height > 0;
     }
+
+    function isCovered(element) {
+        const rect = element.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const topElement = document.elementFromPoint(centerX, centerY);
+        return topElement && !element.contains(topElement); // 如果点击点不是自身或子元素，则说明被遮挡
+    }
+
+    function isVisible(element) {
+        return isOnTheVisible(element) && !isCovered(element);
+    }
+
+//------------------------------先注释掉这段代码------------------------------
+//function isVisible(element) {
+//        /** Checks if an element is visible and not obscured */
+//        if (!element) return false;
+//
+//        const style = window.getComputedStyle(element);
+//        const rect = element.getBoundingClientRect();
+//
+//        if (style.display === 'none' || style.visibility === 'hidden' || rect.width <= 0 || rect.height <= 0) {
+//            return false;
+//        }
+//
+//        const isElementBehind = rect.top < 0 || rect.left < 0 || rect.bottom > window.innerHeight || rect.right > window.innerWidth;
+//        if (isElementBehind) return false;
+//
+//        const elementsUnder = document.elementsFromPoint(rect.left + window.scrollX, rect.top + window.scrollY);
+//
+//        let continueCount = 0;
+//        const maxContinues = 3;
+//
+//        for (let i = 0; i < elementsUnder.length; i++) {
+//            const el = elementsUnder[i];
+//            console.log(`Layer ${i}:`, el.tagName, el === element ? 'Target' : 'Not target', 'Continue count:', continueCount);
+//
+//            if (el.tagName.toLowerCase() !== 'a' && element === el) {
+//                console.log('Visible: Target found (non-a)');
+//                return true; // 目标元素是非 <a>，可见
+//            } else if (el.tagName.toLowerCase() !== 'a' && element !== el) {
+//                continueCount++;
+//                console.log('Continue (non-a), count:', continueCount);
+//                if (continueCount > maxContinues) {
+//                    console.log('Exceeded max layers');
+//                    return false; // 非 <a> 遮挡超过 5 层
+//                }
+//                continue;
+//            } else if (el.tagName.toLowerCase() === 'a' && element !== el) {
+//                console.log('Continue (a), count unchanged');
+//                continue; // <a> 不计入遮挡层数
+//            } else if (el.tagName.toLowerCase() === 'a' && element === el) {
+//                console.log('Visible: Target found (a)');
+//                return true; // 目标元素是 <a>，可见
+//            }
+//        }
+//    }
 
 //---------------------------------------------------------
 
