@@ -4,6 +4,7 @@ import logging
 from Automation.browser_automation import BrowserAutomation
 from Automation.test_automation import TestAutomation
 from Utils.logging_utils import LoggingUtils
+import asyncio
 
 # 添加脚本目录到 sys.path
 script_dir = os.path.abspath(os.path.dirname(__file__))

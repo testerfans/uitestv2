@@ -1,7 +1,7 @@
 import json
 from abc import ABC, abstractmethod
 from openai import OpenAI  # 引入 OpenAI SDK
-from config_loader import ConfigLoader as Config
+from Utils.config_loader import ConfigLoader as Config
 
 # LLM 客户端基类
 class LLMClient(ABC):

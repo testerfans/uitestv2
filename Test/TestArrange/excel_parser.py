@@ -15,6 +15,7 @@ logger = logging.getLogger(__name__)
             保存变量，遇到重复的 name 会进行覆盖。 在遇到 前置条件 或者 测试步骤 或者 断言 中的 ${@name} 自动将变量值传进去
     新增2： 前置条件 或者 测试步骤 或者 断言 也可以增加变量 ， @name， 这个自动调用方法，
     新增3： AI 断言
+    新增4： 对于自定义方法的实现
 
 """
 
@@ -46,6 +47,7 @@ class ExcelTestCaseParser:
             # 解析器映射表
         self.PARSERS = {
             "列表": self._parse_list,
+            "表格": self._parse_list,
             "创建日期": self._parse_date_range,
         }
 
@@ -59,11 +61,16 @@ class ExcelTestCaseParser:
     def _parse_list(self, key: str, value: str) -> List[TestStep]:
         """解析列表类型：'列表'： { ['单据号',1]: [13232412] }"""
         try:
-            list_content = value[1:-1].strip()  # 移除大括号
-            item_pattern = r"(\[\s*[^,]+\s*,\s*\d+\s*\])\s*[：:]\s*\[(.*?)\]"
-            matches = re.findall(item_pattern, list_content, re.DOTALL)
-            return [TestStep(sub_key.strip(), self._convert_value(sub_value.strip())) 
-                    for sub_key, sub_value in matches]
+            column_pattern = r"^[\u4e00-\u9fa5a-zA-Z]+\[\d+\]$"
+            if value.startswith('{') and value.endswith('}') : # 可以换为其他的，所以要兼容
+                list_content = value[1:-1].strip()  # 移除大括号
+                item_pattern = r"(\[\s*[^,]+\s*,\s*\d+\s*\])\s*[：:]\s*\[(.*?)\]"
+                matches = re.findall(item_pattern, list_content, re.DOTALL)
+                return [TestStep(sub_key.strip(), self._convert_value(sub_value.strip())) 
+                        for sub_key, sub_value in matches]
+            elif re.match(column_pattern, value):
+                return [TestStep(value.strip(), "")]
+
         except Exception as e:
             return [TestStep(f"错误_{key}", f"列表解析失败: {e}")]
         
@@ -76,8 +83,8 @@ class ExcelTestCaseParser:
             start_date = self._extract_brackets(start_part)
             end_date = self._extract_brackets(end_part)
             return [
-                TestStep(f"{key}_开始日期", self._convert_value(start_date)),
-                TestStep(f"{key}_结束日期", self._convert_value(end_date))
+                TestStep(f"{key}-开始日期", self._convert_value(start_date)),
+                TestStep(f"{key}-结束日期", self._convert_value(end_date))
             ]
         return [TestStep(f"错误_{key}", f"日期范围解析失败: {value}")]
     
@@ -133,12 +140,14 @@ class ExcelTestCaseParser:
         邮箱账号: ${@email}
         制单人: @get_user
 
+        也要支持这种的 表格：列[1]
+
         """
         logger.info(f"开始解析 {step_type}")
         parsed_data = []
 
         # 处理空值或无效输入
-        if not test_steps or pd.isna(test_steps) or not isinstance(test_steps, str):
+        if not test_steps or pd.isna(test_steps) or not isinstance(test_steps, str) or test_steps == 'nan':
             logger.debug(f"{step_type} 内容为空或无效: {test_steps}")
             return parsed_data
 
@@ -150,6 +159,7 @@ class ExcelTestCaseParser:
 
         for line in lines:
             try:
+
                 # 按第一个冒号分割
                 parts = line.split("：", 1) if "：" in line else line.split(":", 1)
                 key = parts[0].strip() if parts else line.strip()
@@ -165,7 +175,7 @@ class ExcelTestCaseParser:
                 else:
                     # 选择解析器
                     parser = self.PARSERS.get(key, self._parse_default) # 
-                    if '_' in key and key not in self.PARSERS: # '制单人_请输入制单人'
+                    if '-' in key and key not in self.PARSERS: # '制单人-请输入制单人'
                         parsed_data.extend(self._parse_default(key, value))
                     else:
                         parsed_data.extend(parser(key, value))
@@ -197,7 +207,12 @@ class ExcelTestCaseParser:
             return value.lower() == "true"
         return value
 
-    def load_test_cases(self, menu: str, submenu: str) -> List[Dict]:
+    def load_test_cases(self, priority , menu: str, submenu: str) -> List[Dict]:
+        '''
+        新增： 多sheet支持   
+        新增： 根据 priority 进行用例加载
+        
+        '''
         self.excel_file = os.path.join(self.test_data_dir, f"{menu}_{submenu}_测试用例.xlsx")
 
         if not os.path.exists(self.excel_file):
@@ -205,34 +220,47 @@ class ExcelTestCaseParser:
             return []
 
         try:
-            df = pd.read_excel(self.excel_file)
+             # 将 priority 转换为优先级列表
+            if priority is None or priority == "":
+                priority_list = None  # None 表示执行所有用例
+            else:
+                priority = priority.replace("、", ",").replace("，", ",")  # 支持中文全角逗号
+                priority_list = [p.strip().upper() for p in priority.split(",")]
+            
+            excel_data = pd.read_excel(self.excel_file, sheet_name=None)
             required_headers = ["用例名称", "优先级", "检查点", "页面", "测试变量", "前置条件", "测试步骤", "断言", "测试结果"]
-            headers = df.columns.tolist()
-            missing_headers = [h for h in required_headers if h not in headers]
-            if missing_headers:
-                logger.error(f"Excel 文件缺少必要的表头: {missing_headers}")
-                return []
-
             test_cases = []
-            for idx, row in df.iterrows():
-                test_name = row["用例名称"] if pd.notna(row["用例名称"]) else f"test-{idx:02d}"
-                full_test_name = f"{test_name}"
 
-                # 转换为字符串，确保 parse_test_steps 接收正确类型
-                test_variables = self.parse_test_steps("测试变量", str(row.get("测试变量", "")), use_context = True)
-                pre_test_steps = self.parse_test_steps("前置条件", str(row.get("前置条件", "")), use_context = False)
-                test_steps = self.parse_test_steps("测试步骤", str(row.get("测试步骤", "")), use_context = False)
-                assert_infos = self.parse_test_steps("断言", str(row.get("断言", "")), use_context = False)
+            for sheet_name, df in excel_data.items():
+                if not all(h in df.columns for h in required_headers):
+                    logger.error(f"Sheet '{sheet_name}' 缺少必要表头")
+                    continue
 
-                test_case = {
-                    "用例名称": full_test_name,
-                    "优先级": row.get("优先级", ""),
-                    # "测试变量": row.get("测试变量", ""),
-                    "前置条件": pre_test_steps,
-                    "测试步骤": test_steps,
-                    "断言": assert_infos,
-                }
-                test_cases.append(test_case)
+                for idx, row in df.iterrows():
+                    test_name = row["用例名称"] if pd.notna(row["用例名称"]) else f"test-{idx:02d}"
+                    full_test_name = f"{test_name}"
+
+                    case_priority = row.get("优先级", "")
+
+                    if priority_list is None or (case_priority and case_priority in priority_list):
+
+                        # 转换为字符串，确保 parse_test_steps 接收正确类型
+                        test_variables = self.parse_test_steps("测试变量", str(row.get("测试变量", "")), use_context = True)
+                        pre_test_steps = self.parse_test_steps("前置条件", str(row.get("前置条件", "")), use_context = False)
+                        test_steps = self.parse_test_steps("测试步骤", str(row.get("测试步骤", "")), use_context = False)
+                        assert_infos = self.parse_test_steps("断言", str(row.get("断言", "")), use_context = False)
+
+                        test_case = {
+                            "用例名称": full_test_name,
+                            "优先级": case_priority,
+                            # "测试变量": row.get("测试变量", ""),
+                            "前置条件": pre_test_steps,
+                            "测试步骤": test_steps,
+                            "断言": assert_infos,
+                        }
+                        test_cases.append(test_case)
+                    else:
+                        continue
 
             self.context.clear()
             logger.info(f"成功加载 {len(test_cases)} 个测试用例从文件 {self.excel_file}")

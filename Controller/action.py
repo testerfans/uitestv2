@@ -3,6 +3,7 @@ from typing import  Dict, Any, Callable, Tuple
 from Browser.page_manager import PageManager
 from DomManage.dom_analyse import DOMElementAnalyzer
 from playwright.sync_api import  Locator
+import re
 
 logger = logging.getLogger(__name__)
 
@@ -30,18 +31,22 @@ class Action:
             # '导入': self.upload,
             '日期控件': self.input_text,
             '上传': self.upload,
-            '下载': self.download
+            '下载': self.download,
+            '每页数据量': self.click,
+            '下拉框选项': self.click,
+            '上一页': self.click,
+            '下一页': self.click
         }
 
 
     def _ensure_element_actionable(self, text: str,  page_name: str = None, menu_levels:list = None,
-                                   strict: bool = True, obscure_select = False) -> Tuple[str, str, Dict]:
+                                   strict: bool = True, obscure_select = False) -> Tuple[str, str, str, Dict]:
         """确保元素可操作：检查可见性，若不可见则滑动查找。
         strict=True 时，滑动后仍不可见报错；strict=False 时，返回当前状态。
         返回操作类型、定位器和状态。
         """
         try:
-            action_type, locator, states = self.analyzer.get_action_info(text,obscure_select=obscure_select)
+            action_type, subtype, locator, states = self.analyzer.get_action_info(text,obscure_select=obscure_select) # 像这种不是每次返回的数据都会用到
             if not action_type or not locator:
                 logger.error(f"无法获取 '{text}' 的操作信息")
                 raise ValueError(f"未找到元素 '{text}' 或定位器无效")
@@ -50,12 +55,12 @@ class Action:
                 logger.debug(f"元素 '{text}' 不可见，尝试滑动查找")
                 self.page_manager.scroll_into_view_if_needed(locator)
                 self.analyzer.elements = self.analyzer.extract_dom_elements(page_name, menu_levels=menu_levels)
-                action_type, locator, states = self.analyzer.get_action_info(text)
+                action_type,subtype, locator, states = self.analyzer.get_action_info(text)
                 if strict and not states.get('isVisible', False):
                     logger.error(f"滑动后仍未找到可见元素 '{text}'")
                     raise ValueError(f"元素 '{text}' 不可见且无法滑动到可见区域")
             
-            return action_type, locator, states
+            return action_type, subtype, locator, states
         except Exception as e:
             logger.error(f"确保元素 '{text}' 可操作失败: {e}")
             raise
@@ -66,9 +71,9 @@ class Action:
             if ',' in text: 
                 column_name = text.split(',')[0].strip()
                 row_num = text.split(',')[1].strip()
-                locator = self.analyzer.find_table_element(column_name,int(row_num))
+                action_type,subtype,locator = self.analyzer.find_table_element(column_name,int(row_num))
             else:
-                action_type, locator, status = self.analyzer.get_action_info(text, obscure_select = obscure_select)
+                action_type,subtype, locator, status = self.analyzer.get_action_info(text, obscure_select = obscure_select)
             
             # Get the value from the element's locator
             element_value = self.page_manager.get_value(locator)
@@ -100,14 +105,23 @@ class Action:
 
 
     def perform_action(self, text: str, value: Any = None, page_name: str = None, menu_levels:list = None, obscure_select = False) -> Any:
-        """根据文本执行相应操作，支持可选值和页面名称"""
+        """根据文本执行相应操作，支持可选值和页面名称
+        新增： 支持 表格内 链接，输入框 文本直接查询或者输入
+        """
         action_type = None
+        # column_pattern = r"^[\u4e00-\u9fa5a-zA-Z]+\[\d+\]$"
+        column_pattern = r"^([\u4e00-\u9fa5a-zA-Z]+)\[(\d+)\]$"
         try:
-            # if '_' not in text and value:
-            #     result = self.analyzer.get_similar_action_info(text) # 像日期，可能返回两个 ， 其他是一个。 多于两个报错。 
-            action_type, locator, status = self.analyzer.get_action_info(text, obscure_select=obscure_select)
-            if action_type == '数据项' and status.get('isClickable', False):
+            if match := re.match(column_pattern, text):
+                column_name = match.group(1)  # 中文/英文部分
+                row_num = match.group(2)  # 数
+                action_type,subtype,locator = self.analyzer.find_table_element(column_name,int(row_num))
+            else:
+                action_type,subtype, locator, status = self.analyzer.get_action_info(text, obscure_select=obscure_select)
+            if action_type == '数据项' and subtype[0] =='链接' :
                 action_type = "链接"
+            elif action_type == '数据项' and subtype[0] =='输入框' :
+                action_type = "输入框"
             handler = self._action_handlers.get(action_type)
             if not handler:
                 logger.error(f"未知的操作类型: '{action_type}'")
@@ -137,7 +151,7 @@ class Action:
     def click(self, text: str, locator: str = None, page_name: str = None, menu_levels: list = None) -> None:
         """点击指定元素"""
         try:
-            action_type, locator, states = self._ensure_element_actionable(text, page_name=page_name, menu_levels= menu_levels,strict=True)
+            action_type, subtype, locator, states = self._ensure_element_actionable(text, page_name=page_name, menu_levels= menu_levels,strict=True)
             self.page_manager.click_element(locator)
             logger.info(f"成功点击元素 (text: '{text}')")
         except Exception as e:
@@ -148,20 +162,20 @@ class Action:
     def input_text(self, text: str, value: str, locator: str = None, page_name: str = None, menu_levels: list = None, obscure_select=False) -> None:
         """在指定元素中输入值，支持文本框和下拉框"""
         try:
-            action_type, locator, states = self._ensure_element_actionable(text, page_name=page_name,menu_levels=menu_levels, strict=True, obscure_select = obscure_select)
+            action_type, subtype, locator, states = self._ensure_element_actionable(text, page_name=page_name,menu_levels=menu_levels, strict=True, obscure_select = obscure_select)
             if states.get('readonly', False):
                 logger.debug(f"元素 '{text}' 为只读，移除 readonly 属性")
                 self.page_manager.execute_js("el => el.removeAttribute('readonly')",locator=locator)
                 self.analyzer.elements = self.analyzer.extract_dom_elements(page_name, menu_levels=menu_levels)
-                action_type, locator, states = self.analyzer.get_action_info(text, obscure_select=obscure_select)
+                action_type,subtype,locator, states = self.analyzer.get_action_info(text, obscure_select=obscure_select)
             if not states.get('isEditable', False):
                 logger.debug(f"元素 '{text}' 不可编辑，尝试点击激活")
                 self.page_manager.click_element(locator)
                 self.analyzer.elements = self.analyzer.extract_dom_elements(page_name, menu_levels=menu_levels)
-                action_type, locator, states = self.analyzer.get_action_info(text, obscure_select=obscure_select)
+                action_type, subtype, locator, states = self.analyzer.get_action_info(text, obscure_select=obscure_select)
                 if not states.get('isEditable', False):
                     # logger.warning(f"元素 '{text}' 仍不可编辑，尝试直接操作 value 元素")
-                    value_action_type, value_locator, value_states = self._ensure_element_actionable(value, page_name=page_name,menu_levels=menu_levels, strict=True)
+                    value_action_type, subtype, value_locator, value_states = self._ensure_element_actionable(value, page_name=page_name,menu_levels=menu_levels, strict=True)
                     self.page_manager.click_element(value_locator)
                     # self.analyzer.elements = self.analyzer.extract_dom_elements(page_name,menu_levels=menu_levels)
                     # action_type, locator, states = self.analyzer.get_action_info(text)
@@ -180,20 +194,20 @@ class Action:
             menu, submenu = list(menu_info.items())[0]
 
             # 二级菜单不可见时，先滑动查找，找不到则点击一级菜单再滑动
-            submenu_action_type, submenu_locator, submenu_states = self.analyzer.get_action_info(submenu)
+            submenu_action_type, subtype, submenu_locator, submenu_states = self.analyzer.get_action_info(submenu)
             if not submenu_states.get('isVisible', False):
                 logger.debug(f"二级菜单 '{submenu}' 不可见，第一次尝试滑动查找")
                 self.page_manager.scroll_into_view_if_needed(submenu_locator)
                 self.analyzer.elements = self.analyzer.extract_dom_elements(page_name ,  menu_levels= menu_levels)
-                submenu_action_type, submenu_locator, submenu_states = self.analyzer.get_action_info(submenu)
-                menu_action_type, menu_locator, menu_states = self.analyzer.get_action_info(menu)
+                submenu_action_type, subtype,submenu_locator, submenu_states = self.analyzer.get_action_info(submenu)
+                menu_action_type, subtype,menu_locator, menu_states = self.analyzer.get_action_info(menu)
                 if not submenu_states.get('isVisible', False):
                     if not menu_states.get('isVisible', False):
                         self.page_manager.scroll_into_view_if_needed(menu_locator)
                         raise ValueError(f"一级菜单 '{menu}' 不可见，无法点击")
                     self.page_manager.click_element(menu_locator)
                 self.analyzer.elements = self.analyzer.extract_dom_elements(page_name ,  menu_levels= menu_levels)
-                submenu_action_type, submenu_locator, submenu_states = self.analyzer.get_action_info(submenu)
+                submenu_action_type, subtype, submenu_locator, submenu_states = self.analyzer.get_action_info(submenu)
                 if not submenu_states.get('isVisible', False):
                     raise ValueError(f"二级菜单 '{submenu}' 仍然不可见，无法点击")
             self.page_manager.click_element(submenu_locator)
@@ -206,7 +220,7 @@ class Action:
     def handle_popup(self, text: str, locator: str, page_name: str = None, menu_levels: list = None, timeout: int = 30000) -> 'Action':
         """处理弹窗并切换页面"""
         try:
-            action_type, locator, states = self._ensure_element_actionable(text, page_name=page_name, menu_levels= menu_levels,strict=True)
+            action_type,subtype, locator, states = self._ensure_element_actionable(text, page_name=page_name, menu_levels= menu_levels,strict=True)
             with self.page_manager.page.expect_popup(timeout=timeout) as page_info:
                 self.page_manager.click_element(locator)
             if page_info.value:
@@ -229,7 +243,7 @@ class Action:
     @DOMElementAnalyzer.extract_elements_decorator()
     def upload(self, text: str, value: str, page_name: str = None, menu_levels: list = None):
         try:
-            action_type, locator, states = self._ensure_element_actionable(text, page_name=page_name,menu_levels=menu_levels, strict=True)
+            action_type, subtype,locator, states = self._ensure_element_actionable(text, page_name=page_name,menu_levels=menu_levels, strict=True)
             self.page_manager.upload_file(locator, files=value)
         except Exception as e:
             logger.error(f"上传文件失败 '{value}' 失败: {e}")

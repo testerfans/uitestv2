@@ -4,6 +4,7 @@ from datetime import datetime
 import random
 import string
 import ast
+from Utils.excel_handler import ExcelHandler
 
 class BuiltInMethods:
     # 初始化 Faker 为中文
@@ -129,7 +130,11 @@ class BuiltInMethods:
 
     @staticmethod
     def create_sn_details():
-        pass
+        excel_handler =  ExcelHandler('Test/TestFiles/导入收料sn模版.xlsx')
+        excel_handler.load_excel()
+        random_sn = excel_handler.generate_random_sn()
+        excel_handler.replace_cells_with_values(fixed_cols=["物料编码"], target_cells=[(2, 1)], data_values=[random_sn])
+        return 'Test/TestFiles/导入收料sn模版.xlsx'
 
 class TestDataGenerator:
     def __init__(self):
@@ -159,7 +164,7 @@ class TestDataGenerator:
             'bankcard': BuiltInMethods.get_bankcard,
             'color': BuiltInMethods.get_color,
             'ssn': BuiltInMethods.get_ssn,
-            '收料明细表': BuiltInMethods.create_sn_details
+            'snfile': BuiltInMethods.create_sn_details
         }
         self.pattern = re.compile(r'@(\w+)(?:\((.*?)\))?')
 

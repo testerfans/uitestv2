@@ -129,7 +129,11 @@ class DOMElementAnalyzer:
         if len(matching_elements) > 1:
             raise ValueError(f"找到多个匹配的数据项在行 {row_num} 列 '{header_text}'，使用第一个")
         
-        return self._get_element_locator(matching_elements[0])
+        action_type = "菜单" if "菜单" in matching_elements[0].get('type', '') else matching_elements[0].get('type', '')
+        subtype = "菜单" if "菜单" in matching_elements[0].get('subtype', '') else matching_elements[0].get('subtype', '')
+        locator = self._get_element_locator(matching_elements[0])
+        
+        return action_type,subtype,locator
 
     def _find_element_by_similar_text(self, text: str, elem_type: Optional[str] = None) -> Optional[Dict]:
         try:
@@ -139,7 +143,7 @@ class DOMElementAnalyzer:
             logger.debug(f"查找文本 '{text}' 的元素" + (f" (类型: {elem_type})" if elem_type else ""))
             text_normalized = lambda e: (e.get('text', '') or e.get('textContent', '') or '').strip().replace(" ", "")
             matches = [elem for elem in self.elements 
-                       if text_normalized(elem).startswith(text+"_") and (elem.get('type', '') == elem_type if elem_type else True)]
+                       if text_normalized(elem).startswith(text+"-") and (elem.get('type', '') == elem_type if elem_type else True)]
             if not matches:
                 element = self._find_element_by_text(text)
                 return element
@@ -260,6 +264,7 @@ class DOMElementAnalyzer:
             else:
                 element = self._find_element_by_text(text)
             action_type = "菜单" if "菜单" in element.get('type', '') else element.get('type', '')
+            subtype = "菜单" if "菜单" in element.get('subtype', '') else element.get('subtype', '')
             locator = self._get_element_locator(element)
             states = {
                 'readonly': element.get('readonly', False),
@@ -267,7 +272,7 @@ class DOMElementAnalyzer:
                 'isEditable': element.get('state', {}).get('isEditable', False),
                 'isClickable': element.get('state', {}).get('isClickable', False)
             }
-            return action_type, locator, states
+            return action_type, subtype, locator, states
         except Exception as e:
             # logger.error(f"获取文本 '{text}' 的操作信息失败: {e}")
             raise ValueError(f"获取文本 '{text}' 的操作信息失败: {e}")

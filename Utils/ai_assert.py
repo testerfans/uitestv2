@@ -1,7 +1,8 @@
-from llm_client import DeepSeekClient
-from config_loader import ConfigLoader as Config
+from Utils.llm_client import DeepSeekClient
+from Utils.config_loader import ConfigLoader as Config
 from DomManage.dom_cleaner import DOMCleaner
 import json
+
 
 # AIAssert 类使用抽象的 LLMClient
 class AIAssert:

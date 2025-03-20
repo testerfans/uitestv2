@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 from playwright.sync_api import sync_playwright, Browser as PlaywrightBrowser
 from Browser.context_manager import ContextManager, BrowserContextConfig  # 导入 ContextManager，用于管理页面上下文
 
+
 # 配置日志记录器   默认情况下，日志会输出到控制台（标准输出）
 logger = logging.getLogger(__name__) 
 

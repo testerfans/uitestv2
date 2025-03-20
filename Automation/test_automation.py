@@ -75,7 +75,7 @@ class TestAutomation:
                         logger.warning(f"{len(not_done)} 个任务未完成")
 
         logger.info("自动化测试运行完成")
-
+    
     def run_menu_tests(self, action: Action, menu: str, submenu: str, logger: logging.Logger) -> None:
         """为单个菜单顺序运行测试用例"""
         try:
@@ -86,9 +86,9 @@ class TestAutomation:
             action.perform_action(menu, submenu, page_name=self.system_name,menu_levels= menu_info)
             logger.info(f"开始执行测试用例 for {menu} -> {submenu}")
             excel_paser = ExcelTestCaseParser(self.system_name)
-            test_cases = excel_paser.load_test_cases(menu, submenu)
+            test_cases = excel_paser.load_test_cases(self.priority, menu, submenu)
             executor = TestCaseExecutor(excel_paser, action, test_cases, self.system_name, menu, submenu)  # 创建 TestCaseExecutor 实例
-            executor.execute(self.priority)  # 执行测试用例
+            executor.execute()  # 执行测试用例
         except Exception as e:
             logger.error(f"{e}")  
             raise  

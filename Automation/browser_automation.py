@@ -30,9 +30,9 @@ class BrowserAutomation:
             logger.error("配置文件中缺少 URL、账号或密码")
             raise ValueError("配置文件不完整，缺少 URL、账号或密码")
 
-        browser: BrowserManager = BrowserManager().launch()
-        context = browser.new_context()
-        page: PageManager = context.new_page() 
+        browser: BrowserManager =  BrowserManager().launch()
+        context =  browser.new_context()
+        page: PageManager =  context.new_page() 
         self.dom_analyzer = DOMElementAnalyzer(page)
         self.action = Action(page, self.dom_analyzer)
 

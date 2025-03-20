@@ -44,48 +44,67 @@
         );
     }
 
-    function isVisible(element) {
-        /** Checks if an element is visible and not obscured */
-        if (!element) return false;
+    // function isVisible(element) {
+    //     /** Checks if an element is visible and not obscured */
+    //     if (!element) return false;
     
-        const style = window.getComputedStyle(element);
+    //     const style = window.getComputedStyle(element);
+    //     const rect = element.getBoundingClientRect();
+    
+    //     if (style.display === 'none' || style.visibility === 'hidden' || rect.width <= 0 || rect.height <= 0) {
+    //         return false;
+    //     }
+    
+    //     const isElementBehind = rect.top < 0 || rect.left < 0 || rect.bottom > window.innerHeight || rect.right > window.innerWidth;
+    //     if (isElementBehind) return false;
+    
+    //     const elementsUnder = document.elementsFromPoint(rect.left + window.scrollX, rect.top + window.scrollY);
+    
+    //     let continueCount = 0;
+    //     const maxContinues = 3;
+    
+    //     for (let i = 0; i < elementsUnder.length; i++) {
+    //         const el = elementsUnder[i];
+    //         console.log(`Layer ${i}:`, el.tagName, el === element ? 'Target' : 'Not target', 'Continue count:', continueCount);
+    
+    //         if (el.tagName.toLowerCase() !== 'a' && element === el) {
+    //             console.log('Visible: Target found (non-a)');
+    //             return true; // 目标元素是非 <a>，可见
+    //         } else if (el.tagName.toLowerCase() !== 'a' && element !== el) {
+    //             continueCount++;
+    //             console.log('Continue (non-a), count:', continueCount);
+    //             if (continueCount > maxContinues) {
+    //                 console.log('Exceeded max layers');
+    //                 return false; // 非 <a> 遮挡超过 5 层
+    //             }
+    //             continue;
+    //         } else if (el.tagName.toLowerCase() === 'a' && element !== el) {
+    //             console.log('Continue (a), count unchanged');
+    //             continue; // <a> 不计入遮挡层数
+    //         } else if (el.tagName.toLowerCase() === 'a' && element === el) {
+    //             console.log('Visible: Target found (a)');
+    //             return true; // 目标元素是 <a>，可见
+    //         }
+    //     }
+    // }
+
+    function isOnTheVisible(element) {
         const rect = element.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+    }
     
-        if (style.display === 'none' || style.visibility === 'hidden' || rect.width <= 0 || rect.height <= 0) {
-            return false;
-        }
+    function isCovered(element) {
+        const rect = element.getBoundingClientRect();
+        // const centerX = rect.left + rect.width / 2;
+        // const centerY = rect.top + rect.height / 2;
+        const centerX = rect.left;
+        const centerY = rect.top;
+        const topElement = document.elementFromPoint(centerX, centerY);
+        return topElement && !element.contains(topElement); // 如果点击点不是自身或子元素，则说明被遮挡
+    }
     
-        const isElementBehind = rect.top < 0 || rect.left < 0 || rect.bottom > window.innerHeight || rect.right > window.innerWidth;
-        if (isElementBehind) return false;
-    
-        const elementsUnder = document.elementsFromPoint(rect.left + window.scrollX, rect.top + window.scrollY);
-    
-        let continueCount = 0;
-        const maxContinues = 3;
-    
-        for (let i = 0; i < elementsUnder.length; i++) {
-            const el = elementsUnder[i];
-            console.log(`Layer ${i}:`, el.tagName, el === element ? 'Target' : 'Not target', 'Continue count:', continueCount);
-    
-            if (el.tagName.toLowerCase() !== 'a' && element === el) {
-                console.log('Visible: Target found (non-a)');
-                return true; // 目标元素是非 <a>，可见
-            } else if (el.tagName.toLowerCase() !== 'a' && element !== el) {
-                continueCount++;
-                console.log('Continue (non-a), count:', continueCount);
-                if (continueCount > maxContinues) {
-                    console.log('Exceeded max layers');
-                    return false; // 非 <a> 遮挡超过 5 层
-                }
-                continue;
-            } else if (el.tagName.toLowerCase() === 'a' && element !== el) {
-                console.log('Continue (a), count unchanged');
-                continue; // <a> 不计入遮挡层数
-            } else if (el.tagName.toLowerCase() === 'a' && element === el) {
-                console.log('Visible: Target found (a)');
-                return true; // 目标元素是 <a>，可见
-            }
-        }
+    function isVisible(element) {
+        return isOnTheVisible(element) && !isCovered(element);
     }
     
 
@@ -185,7 +204,7 @@
         switch (tagName) {
             case 'div':
                 if (attributes['data-menu-id'] || classList.includes('el-submenu__title') ) return '一级菜单'; // 加了个风控系统的
-                if (classList.includes('ant-select-selector') && !element.querySelector('input')) return '每页条数';
+                if (classList.includes('ant-select-selector') && element.querySelector('input[type="search"]') && element.closest('li.ant-pagination-options') ) return '每页数据量';
                 if (attributes['role'] === 'tab') return 'Tab标签页';
                 if (classList.includes('ant-space-item') && !element.querySelector('button') && !element.querySelector('a')) return 'space';
                 if (classList.includes('ant-select-item-option-content')) return '下拉框选项';
@@ -193,9 +212,16 @@
                 break;
             case 'li':
                 if (attributes['data-menu-id']|| (attributes['role']==='menuitem' && classList.includes('el-menu-item')) ) return '二级菜单'; // 加了个风控系统的
-                if (attributes['tabindex']) return '分页按钮';
-                if (element.querySelector('button')) return '按钮';
+                if (attributes['tabindex'] && 
+                    attributes['title'] !== '下一页' && 
+                    attributes['title'] !== '上一页') {
+                    return '分页按钮';
+                }
+                if (element.querySelector('button') && attributes['title'] !== '下一页' && 
+                attributes['title'] !== '上一页') return '按钮';
                 if (getOwnText(element)) return '分页总数';
+                if (attributes['title']==='下一页') return '下一页';
+                if (attributes['title']==='上一页') return '上一页';
                 break;
             case 'span':
                 if (classList.includes('ant-breadcrumb-link')) return 'Tab标签页';
@@ -206,7 +232,8 @@
                     getOwnText(element) &&
                     !element.closest('li[data-menu-id]') &&
                     !element.closest('li[data-submenu-id]') &&
-                    !element.closest('label[ant-checkbox-wrapper]')) return '纯文本';
+                    !element.closest('label[ant-checkbox-wrapper]') && 
+                    !element.closest('div.ant-select-selector')) return '纯文本';
                 if (classList.includes('ant-picker-clear')) return '日期清空';
                 break;
             case 'label':
@@ -224,7 +251,7 @@
 						const columnIndex = Array.from(tr.children).indexOf(td);
 						console.log('columnIndex:', columnIndex);
 						tableContext.columnIndices[tableContext.currentTableId] = columnIndex + 1;
-						return '数据项';
+						return '数据项-输入框';
 						}
 					}
                 if (attributes['type'] !== 'search' && attributes['type'] !== 'file' && !td ) return '输入框';
@@ -239,13 +266,13 @@
                     return '上传';
                 } 
                 return '按钮';
-                break;
+                // break;
             case 'a':
                 if (classList.includes('toggle-icon')) return 'toggle';
                 if (element.closest('td')) {
                     const columnIndex = Array.from(element.closest('tr.ant-table-row').children).indexOf(element.closest('td'));
                     tableContext.columnIndices[tableContext.currentTableId] = columnIndex + 1;
-                    return '数据项';
+                    return '数据项-链接';
                 }
                 if (element.parentElement?.tagName.toLowerCase() !== 'li' && !attributes['disabled']  && attributes['target']==="_blank"  && attributes['href']) return 'popup'; 
                 if (element.parentElement?.tagName.toLowerCase() !== 'li' && !attributes['disabled']) return '链接';
@@ -267,6 +294,9 @@
                     return '数据项';
                 }
                 break;
+            case 'tr':
+                const rowIndex = Array.from(element.parentElement.children).indexOf(element);
+                tableContext.rowIndices[tableContext.currentTableId] = rowIndex + 1;
             case 'p':
                 if (getOwnText(element)) return '纯文本';
                 break;
@@ -280,7 +310,7 @@
         if (['日期控件', '输入框'].includes(type)) {
             const formItem = element.closest('.ant-form-item');
             const label = formItem?.querySelector('.ant-form-item-label label');
-            return label ? `${getOwnText(label)}_${attributes['placeholder'] || ''}`.trim() : attributes['placeholder'] || null;
+            return label ? `${getOwnText(label)}-${attributes['placeholder'] || ''}`.trim() : attributes['placeholder'] || null;
         }
         if (type === '下拉框') {
             const formItem = element.closest('.ant-form-item');
@@ -313,7 +343,7 @@
             const placeholderText = getOwnText(placeholder);
             // 如果 placeholderText 存在且非空，组合 label 和 placeholder，否则只返回 label 或 null
             if (placeholderText) {
-                return labelText ? `${labelText}_${placeholderText}`.trim() : placeholderText;
+                return labelText ? `${labelText}-${placeholderText}`.trim() : placeholderText;
             } else {
                 return labelText || null;
             }
@@ -345,7 +375,7 @@
 
                     // 获取选项的文本
                     const optionText = element ? getOwnText(element) : '';
-                    text = `${labelText}_${getOwnText(placeholder)}_${optionText}`.trim();
+                    text = `${labelText}-${getOwnText(placeholder)}-${optionText}`.trim();
                     return text;
                 }
         }
@@ -355,10 +385,13 @@
             if (!formItem) return null;
             const label = formItem.querySelector('.ant-form-item-required');
             const labelText = label ? getOwnText(label) : '';
-            return `${labelText}_${getDeepText(element)}`.trim();
+            return `${labelText}-${getDeepText(element)}`.trim();
         }
+        if (type === '上一页') return '上一页';
+        if (type === '下一页') return '下一页';
+        if (type === '每页数据量') return '每页数据量';
         if (type === '表格') return null;
-        if (type === '数据项') {
+        if (['数据项', '数据项-链接', '数据项-输入框'].includes(type)  ) {
 			const tagName = element.tagName.toLowerCase();
 			if (tagName === 'input') {
 				return getOwnText(element) || element.getAttribute('placeholder') || '';
@@ -370,6 +403,7 @@
     }
 
     // === Traversal Logic ===
+    // 新增- 修改表格不自增行问题  修改上下页问题  修改表格内链接问题
     function traverseElements(root, result, indexRef, shouldHighlight) {
         /** Traverses DOM elements and builds a structured result array */
         const tableContext = { columnIndices: {}, rowIndices: {}, currentTableId: null };
@@ -380,7 +414,7 @@
             const tagName = element.tagName.toLowerCase();
             const classList = Array.from(element.classList);
             const attributes = getAttributes(element);
-            const type = detectElementType(element, attributes, classList, tableContext);
+            let type = detectElementType(element, attributes, classList, tableContext);
             if (!type) continue;
 
             const inIframe = !!element.ownerDocument.defaultView.frameElement;
@@ -390,7 +424,12 @@
             let text = determineElementText(element, type, attributes, textContent);
             if (!text && type !== '表格') continue;
 
-            if (TYPE_PREFIX_MAP[type]) text = `${TYPE_PREFIX_MAP[type]}${text}`;
+            if (TYPE_PREFIX_MAP[type]) {
+                if (text === '•••') {
+                    text = attributes['title'];
+                }
+                text = `${TYPE_PREFIX_MAP[type]}${text}`;
+            } ;
 
             const isClickable = isElementClickable(element,type);
 
@@ -406,16 +445,17 @@
                 }
             }
 
-            const columnIndex = ['表头', '数据项'].includes(type) && tableContext.currentTableId
+            const columnIndex = ['表头', '数据项','数据项-链接', '数据项-输入框'].includes(type) && tableContext.currentTableId
                 ? tableContext.columnIndices[tableContext.currentTableId]
                 : null;
-            const rowIndex = type === '数据项' && tableContext.currentTableId
-                ? tableContext.rowIndices[tableContext.currentTableId] + 1
+            
+            const rowIndex = ['数据项','数据项-链接', '数据项-输入框'].includes(type) && tableContext.currentTableId
+                ? tableContext.rowIndices[tableContext.currentTableId] - 1
                 : null;
 
-            if (type === '数据项') {
-                if (tagName === 'input') subtype.push('输入框');
-                else if (tagName === 'a') subtype.push('链接');
+            if (['数据项-链接', '数据项-输入框'].includes(type)) {
+                if (type === '数据项-输入框')  { subtype.push('输入框') ;  type = '数据项';}
+                else if (type === '数据项-链接') {subtype.push('链接');type = '数据项';}
                 else subtype.push('其他');
             }
 
@@ -423,6 +463,7 @@
                 tagName,
                 className: classList,
                 type,
+                subtype,
                 text,
                 textContent: text ? null : textContent,
                 dataTestId,
