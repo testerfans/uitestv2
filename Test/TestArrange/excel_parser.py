@@ -138,7 +138,7 @@ class ExcelTestCaseParser:
         parsed_data = []
 
         # 处理空值或无效输入
-        if not test_steps or pd.isna(test_steps) or not isinstance(test_steps, str):
+        if not test_steps or pd.isna(test_steps) or not isinstance(test_steps, str) or test_steps == 'nan':
             logger.debug(f"{step_type} 内容为空或无效: {test_steps}")
             return parsed_data
 
