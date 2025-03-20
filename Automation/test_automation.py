@@ -79,7 +79,7 @@ class TestAutomation:
     def run_menu_tests(self, action: Action, menu: str, submenu: str, logger: logging.Logger) -> None:
         """为单个菜单顺序运行测试用例"""
         try:
-            self.priority =  self.config.get("测试用例执行", {}).get("优先级", {})
+            # self.priority =  self.config.get("测试用例执行", {}).get("优先级", {})
             logger.info(f"开始处理菜单 {menu} -> {submenu}")
             menu_info = {menu: submenu}
             self.dom_analyzer.validate_menu_relationship(menu_info)
@@ -88,7 +88,7 @@ class TestAutomation:
             excel_paser = ExcelTestCaseParser(self.system_name)
             test_cases = excel_paser.load_test_cases(menu, submenu)
             executor = TestCaseExecutor(excel_paser, action, test_cases, self.system_name, menu, submenu)  # 创建 TestCaseExecutor 实例
-            executor.execute(self.priority)  # 执行测试用例
+            executor.execute()  # 执行测试用例
         except Exception as e:
             logger.error(f"{e}")  
             raise  
