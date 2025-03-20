@@ -86,5 +86,5 @@ class TestCaseExecutor:
             return False
 
         finally:
-            # self.excel_paser.beautify_excel_file()
-            pass
+            self.excel_paser.beautify_excel_file()
+            # pass
