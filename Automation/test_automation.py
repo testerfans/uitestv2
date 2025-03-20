@@ -28,8 +28,8 @@ class TestAutomation:
             logger.error("Action 或 Config 未初始化，请先调用 setup")
             raise ValueError("Action 或 Config 未初始化")
 
-        menu_config = self.config.get("测试系统", {}).get("菜单", {})
-        max_concurrent = self.config.get("并发数", 1)
+        menu_config = self.config.get_menu_list()
+        max_concurrent = self.config.get_concurrency()
         menu_tasks = TransformUtils.dict_to_pairs(menu_config)
 
         if not menu_tasks:

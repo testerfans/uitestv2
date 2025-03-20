@@ -9,7 +9,7 @@ from openpyxl import load_workbook
 from openpyxl.utils import get_column_letter
 from openpyxl.styles import Alignment
 from Utils.build_in_fuc import TestDataGenerator
-from Utils.config_loader import ConfigLoader
+from Utils.config_loader import Config
 
 logger = logging.getLogger(__name__)
 """
@@ -50,10 +50,10 @@ class ExcelTestCaseParser:
             "列表": self._parse_list,
             "创建日期": self._parse_date_range,
         }
-        self.config = ConfigLoader.load_config()
+
+        self.config = Config()
         # 读取priority并转成小写列表
-        self.priority = [p.lower() for p in self.config.get("测试用例执行", {}).get("优先级", "").split(",")] \
-            if self.config.get("测试用例执行", {}).get("优先级", "") else []
+        self.priority = self.config.get_priority()
 
     def _extract_brackets(self, value: str) -> str:
         """提取括号中的内容"""
@@ -244,7 +244,8 @@ class ExcelTestCaseParser:
                         isinstance(case_priority, float) and math.isnan(case_priority)) or case_priority == "":
                     case_priority = ""
                 # 如果没有设置 优先级，则添加到测试用例列表中
-                if not self.priority and case_priority != "":
+                case_priority = case_priority.lower()
+                if not self.priority and case_priority.lower() != "":
                     test_cases.append(test_case)
                 elif case_priority in self.priority: # 如果设置了优先级，则根据优先级添加到测试用例列表中
                     test_cases.append(test_case)

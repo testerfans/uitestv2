@@ -1,14 +1,14 @@
 import os
 import logging
 from datetime import datetime
-from Utils.config_loader import ConfigLoader
+from Utils.config_loader import Config
 
 class LoggingUtils:
     @staticmethod
     def setup_global_logging(log_dir: str = "Log", system_name: str = None) -> logging.Logger:
         """Configure global logging with timestamp and system-specific output"""
         if system_name is None:
-            system_name = ConfigLoader.load_config().get("测试系统", {}).get("系统名称", "default")
+            system_name = Config().get_system_name()
         system_log_dir = os.path.join(log_dir, system_name)
         os.makedirs(system_log_dir, exist_ok=True)
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
