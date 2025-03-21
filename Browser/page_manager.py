@@ -373,7 +373,7 @@ class PageManager:
             self.page.remove_all_listeners("response")
 
     def get_content(self):
-        return self.page.context()
+        return self.page.content()
 
     def get_value(self, locator: Locator) -> str:
         """获取元素文本内容。"""

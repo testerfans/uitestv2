@@ -119,21 +119,23 @@ class DOMElementAnalyzer:
         matching_elements = [
             elem for elem in self.elements
             if elem.get('type') == '数据项' and
+            # elem.get('context', {}).get('tableId') == element.get('context', {}).get('tableId') and 表头和数据项不是属于一个表格的
             elem.get('context', {}).get('columnIndex') == column_index and
             elem.get('context', {}).get('rowIndex') == row_num and
             elem.get('state', {}).get('isVisible', False)
         ]
         if not matching_elements:
             # logger.error(f"断言失败: 未找到行 {row_num} 列 '{header_text}' 的可见数据项")
-            raise ValueError(f"断言失败: 未找到行 {row_num} 列 '{header_text}' 的可见数据项")
+            raise ValueError(f"未找到行 {row_num} 列 '{header_text}' 的可见数据项")
         if len(matching_elements) > 1:
             raise ValueError(f"找到多个匹配的数据项在行 {row_num} 列 '{header_text}'，使用第一个")
         
         action_type = "菜单" if "菜单" in matching_elements[0].get('type', '') else matching_elements[0].get('type', '')
         subtype = "菜单" if "菜单" in matching_elements[0].get('subtype', '') else matching_elements[0].get('subtype', '')
         locator = self._get_element_locator(matching_elements[0])
+        text = matching_elements[0].get('text')
         
-        return action_type,subtype,locator
+        return action_type,subtype,locator, text
 
     def _find_element_by_similar_text(self, text: str, elem_type: Optional[str] = None) -> Optional[Dict]:
         try:

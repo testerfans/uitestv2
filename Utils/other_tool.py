@@ -56,6 +56,8 @@ class TransformUtils:
         # 去掉step.value去空格处理
         value = step.value if isinstance(step.value, str) else step.value  # Ensuring string value processing
 
+        column_pattern = r"^([\u4e00-\u9fa5a-zA-Z]+)\[(\d+)\]$"
+
         if key.startswith('['):
             try:
                 data = key[1:-1].split(',')
@@ -64,7 +66,9 @@ class TransformUtils:
                 return TestStep(key=f"{header},{row_num}", value=value)  # Return TestStep object
             except (IndexError, ValueError) as e:
                 raise ValueError(f"错误_{key}", f"解析失败: {e}")
-        
+        elif re.match(column_pattern, key):
+            key = "表头-" + key
+            return TestStep(key=key.strip().replace(' ', ''), value=str(value) if value is not None else "") 
         elif key == "菜单":
             try:
                 menu_key, menu_value = str(value).split("-", 1)  # Correcting split logic to split once at the first "-" only

@@ -62,8 +62,8 @@ class Action:
             
             return action_type, subtype, locator, states
         except Exception as e:
-            logger.error(f"确保元素 '{text}' 可操作失败: {e}")
-            raise
+            # logger.error(f"确保元素 '{text}' 可操作失败: {e}")
+            raise ValueError(f"确保元素 '{text}' 可操作失败: {e}")
 
     def assert_have_value(self, text: str, value: Any = None, page_name: str = None, menu_levels: list = None, obscure_select = False):
         try:
@@ -71,7 +71,7 @@ class Action:
             if ',' in text: 
                 column_name = text.split(',')[0].strip()
                 row_num = text.split(',')[1].strip()
-                action_type,subtype,locator = self.analyzer.find_table_element(column_name,int(row_num))
+                action_type,subtype,locator,text = self.analyzer.find_table_element(column_name,int(row_num))
             else:
                 action_type,subtype, locator, status = self.analyzer.get_action_info(text, obscure_select = obscure_select)
             
@@ -110,12 +110,12 @@ class Action:
         """
         action_type = None
         # column_pattern = r"^[\u4e00-\u9fa5a-zA-Z]+\[\d+\]$"
-        column_pattern = r"^([\u4e00-\u9fa5a-zA-Z]+)\[(\d+)\]$"
+        column_pattern = r"^([\u4e00-\u9fa5a-zA-Z0-9\-]+)\[(\d+)\]$"
         try:
             if match := re.match(column_pattern, text):
                 column_name = match.group(1)  # 中文/英文部分
                 row_num = match.group(2)  # 数
-                action_type,subtype,locator = self.analyzer.find_table_element(column_name,int(row_num))
+                action_type,subtype,locator,text = self.analyzer.find_table_element(column_name,int(row_num))
             else:
                 action_type,subtype, locator, status = self.analyzer.get_action_info(text, obscure_select=obscure_select)
             if action_type == '数据项' and subtype[0] =='链接' :
@@ -149,13 +149,15 @@ class Action:
 
     @DOMElementAnalyzer.extract_elements_decorator()
     def click(self, text: str, locator: str = None, page_name: str = None, menu_levels: list = None) -> None:
-        """点击指定元素"""
+        """点击指定元素
+            这个现在是通过文本判断的，后续看看怎么统一下
+        """
         try:
             action_type, subtype, locator, states = self._ensure_element_actionable(text, page_name=page_name, menu_levels= menu_levels,strict=True)
             self.page_manager.click_element(locator)
             logger.info(f"成功点击元素 (text: '{text}')")
         except Exception as e:
-            logger.error(f"点击元素 '{text}' 失败: {e}")
+            # logger.error(f"点击元素 '{text}' 失败: {e}")
             raise
 
     @DOMElementAnalyzer.extract_elements_decorator()

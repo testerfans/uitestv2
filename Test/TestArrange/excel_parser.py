@@ -67,15 +67,19 @@ class ExcelTestCaseParser:
     def _parse_list(self, key: str, value: str) -> List[TestStep]:
         """解析列表类型：'列表'： { ['单据号',1]: [13232412] }"""
         try:
-            column_pattern = r"^[\u4e00-\u9fa5a-zA-Z]+\[\d+\]$"
+            
             if value.startswith('{') and value.endswith('}') : # 可以换为其他的，所以要兼容
                 list_content = value[1:-1].strip()  # 移除大括号
                 item_pattern = r"(\[\s*[^,]+\s*,\s*\d+\s*\])\s*[：:]\s*\[(.*?)\]"
                 matches = re.findall(item_pattern, list_content, re.DOTALL)
                 return [TestStep(sub_key.strip(), self._convert_value(sub_value.strip())) 
                         for sub_key, sub_value in matches]
-            elif re.match(column_pattern, value):
-                return [TestStep(value.strip(), "")]
+            else:
+                # 按第一个冒号分割
+                parts = value.split("=", 1) 
+                key = parts[0].strip() if parts else value.strip()
+                value = parts[1].strip() if len(parts) > 1 else "" # [海兰电子]
+                return self._parse_default(key,value)
 
         except Exception as e:
             return [TestStep(f"错误_{key}", f"列表解析失败: {e}")]
