@@ -252,6 +252,7 @@
 						return '数据项-输入框';
 						}
 					}
+                if (attributes['type'] === 'text' && element.closest('div.ant-pagination-options-quick-jumper')) return '页面跳转输入框';
                 if (attributes['type'] !== 'search' && attributes['type'] !== 'file' && !td ) return '输入框';
                 break;
             case 'textarea':
@@ -391,6 +392,7 @@
         if (type === '每页数据量') return '每页数据量';
         if (type === '表格') return null;
         if (type === '关闭按钮') return '关闭';
+        if (type === '页面跳转输入框') return '页面跳转';
         if (['数据项', '数据项-链接', '数据项-输入框'].includes(type)  ) {
 			const tagName = element.tagName.toLowerCase();
 			if (tagName === 'input') {
@@ -456,7 +458,12 @@
             if (['数据项-链接', '数据项-输入框'].includes(type)) {
                 if (type === '数据项-输入框')  { subtype.push('输入框') ;  type = '数据项';}
                 else if (type === '数据项-链接') {subtype.push('链接');type = '数据项';}
-                else subtype.push('其他');
+                else subtype.push('');
+            }
+
+            if (['页面跳转输入框'].includes(type)) {
+                type = '输入框';
+                subtype.push('页面跳转')
             }
 
             let additional_visible = (element.closest('td') && element.tagName === 'A') ? true : false;

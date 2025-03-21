@@ -44,3 +44,9 @@ element_search_log.txt
 Utils/__pycache__/excel_handler.cpython-313.pyc
 Utils/__pycache__/llm_client.cpython-313.pyc
 Test/TestData/X-PIMS/备件清单管理_备件换件_测试用例.xlsx
+Test/TestData/行为审计UAS/~$数据加解密_下载地址管理_测试用例.xlsx
+Test/TestData/行为审计UAS/数据加解密_下载地址管理_测试用例.xlsx
+Log/行为审计UAS/
+DomManage/行为审计UAS/数据加解密-下载地址管理_object_model.json
+DomManage/行为审计UAS/行为审计UAS_object_model.json
+Test/TestFiles/导入收料sn模版.xlsx
