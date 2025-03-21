@@ -35,16 +35,11 @@ class TestCaseExecutor:
                 self._execute_single_case(test_case, idx)
             except Exception as e:
                 logger.error(f"测试用例 {idx}: {test_case['用例名称']} 执行失败: {e}")
-            finally:
-                self.clean_up()
+            # finally:
+            #     self.action.clean_up()
 
         logger.info(f"所有 {len(self.test_cases)} 个测试用例执行完成")
 
-    def clean_up(self):
-        '''
-        新增： 先加点击取消按钮，如果存在。
-        '''
-        pass
 
     def _execute_single_case(self, test_case: Dict, case_index: int) -> None:
         """

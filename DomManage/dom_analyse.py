@@ -235,12 +235,23 @@ class DOMElementAnalyzer:
         except Exception as e:
             # logger.error(f"查找文本 '{text}' 的元素失败: {e}")
             raise ValueError(f"查找文本 '{text}' 的元素失败: {e}")
+        
+    def find_cacel_elements(self):
+        texts = ['关闭','取消']
+        text_normalized = lambda e: (e.get('text', '') or e.get('textContent', '') or '').strip().replace(" ", "")
+        matches = [elem for elem in self.elements if text_normalized(elem) in texts]
+        visible_matches = [m for m in matches if m.get('state', {}).get('isVisible', False)]
+        if len(visible_matches) == 1 or len(visible_matches) > 1:
+            return self._get_element_locator(visible_matches[0])
+        else:
+            return None
+
 
     def _get_element_locator(self, element: Dict) -> Optional[Locator]:
         """根据元素生成 Playwright 定位器，支持 iframe。"""
         try:
             if not element or not isinstance(element, dict):
-                logger.error("无效的元素输入")
+                # logger.error("无效的元素输入")
                 raise ValueError("无效的元素输入")
 
             element_id = element.get('dataTestId', '')
@@ -255,7 +266,7 @@ class DOMElementAnalyzer:
             logger.debug(f"生成定位器: {selector}" + (f" (iframe: {iframe_selector})" if iframe_selector else ""))
             return locator
         except Exception as e:
-            logger.error(f"生成定位器失败: {e}")
+            # logger.error(f"生成定位器失败: {e}")
             raise ValueError(f"生成定位器失败: {e}")
 
     def get_action_info(self, text: str, obscure_select:bool=False):
@@ -318,3 +329,6 @@ class DOMElementAnalyzer:
                 f.write(json.dumps(log_entry, ensure_ascii=False) + "\n")
         except Exception as e:
             logger.error(f"写入文件 {self.log_file} 失败: {str(e)}")
+
+    
+

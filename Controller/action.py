@@ -35,7 +35,8 @@ class Action:
             '每页数据量': self.click,
             '下拉框选项': self.click,
             '上一页': self.click,
-            '下一页': self.click
+            '下一页': self.click,
+            'toggle': self.click
         }
 
 
@@ -255,5 +256,14 @@ class Action:
     def download():
         pass
 
+    
+    # @DOMElementAnalyzer.extract_elements_decorator()
+    def clean_up(self):
+        locator = self.analyzer.find_cacel_elements()
+        if locator:
+            self.page_manager.click_element(locator)
+        self.analyzer.extract_elements(page_name='登录界面')
 
+    
+    
 

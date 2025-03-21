@@ -156,7 +156,7 @@
         const tagName = element.tagName.toLowerCase();
     
         // 检查 type 是否为 '标签' 或 '纯文本'
-        if (['标签', '纯文本'].includes(type)) {
+        if (['标签', '纯文本','toggle'].includes(type)) {
             return false;
         }
         if (['一级菜单', '二级菜单', '下拉框'].includes(type)) {
@@ -263,6 +263,7 @@
                     prevSibling.getAttribute('type') === 'file') {
                     return '上传';
                 } 
+                if (attributes['aria-label']==="Close") {return '关闭按钮';}
                 return '按钮';
                 // break;
             case 'a':
@@ -389,6 +390,7 @@
         if (type === '下一页') return '下一页';
         if (type === '每页数据量') return '每页数据量';
         if (type === '表格') return null;
+        if (type === '关闭按钮') return '关闭';
         if (['数据项', '数据项-链接', '数据项-输入框'].includes(type)  ) {
 			const tagName = element.tagName.toLowerCase();
 			if (tagName === 'input') {
