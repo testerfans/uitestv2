@@ -149,7 +149,7 @@ class ExcelTestCaseParser:
         也要支持这种的 表格：列[1]
 
         """
-        logger.info(f"开始解析 {step_type}")
+        # logger.info(f"开始解析 {step_type}")
         parsed_data = []
 
         # 处理空值或无效输入
