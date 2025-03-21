@@ -1,6 +1,6 @@
 import logging
 from typing import Optional
-from Utils.config_loader import ConfigLoader
+from Utils.config_loader import Config
 from Browser.browser_manager import BrowserManager
 from Browser.page_manager import PageManager
 from DomManage.dom_analyse import DOMElementAnalyzer
@@ -15,16 +15,16 @@ class BrowserAutomation:
 
     def __init__(self):
         """初始化 BrowserAutomation 实例"""
-        self.config = ConfigLoader.load_config()
-        self.system_name: str = self.config.get("测试系统", {}).get("系统名称", "default")
+        self.config = Config()
+        self.system_name: str = self.config.get_system_name()
         self.action: Optional[Action] = None
         self.cleanup_func = None
 
     def setup(self) -> 'BrowserAutomation':
         """登录测试系统"""
-        url = self.config.get("URL", "")
-        account = self.config.get("账号", "")
-        password = self.config.get("密码", "")
+        url = self.config.get_url()
+        account = self.config.get_account()
+        password = self.config.get_password()
 
         if not all([url, account, password]):
             logger.error("配置文件中缺少 URL、账号或密码")
