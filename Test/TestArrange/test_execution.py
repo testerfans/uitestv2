@@ -22,12 +22,9 @@ class TestCaseExecutor:
         self.excel_paser = excel_paser
         logger.debug(f"初始化 TestCaseExecutor，测试用例数量: {len(test_cases)}")
 
-    
+    # 这个有序能变成 pytest 参数化的形式吗，或者用pytest去收集测试用例
     def execute(self) -> None:
-        """
-        执行所有测试用例
-        删除： 支持多个优先级执行
-        """
+        """执行所有测试用例"""
         if not self.test_cases:
             logger.warning("测试用例列表为空，无需执行")
             return
@@ -35,6 +32,14 @@ class TestCaseExecutor:
 
         for idx, test_case in enumerate(self.test_cases, 1):
             try:
+                # 如果 priority 为空（None 或 ""），执行所有用例
+                # if priority is None or priority == "":
+                #     self._execute_single_case(test_case, idx)
+                # # 否则只执行匹配优先级的用例
+                # elif test_case['优先级'] == priority:
+                #     self._execute_single_case(test_case, idx)
+                # else:
+                #     continue
                 self._execute_single_case(test_case, idx)
             except Exception as e:
                 logger.error(f"测试用例 {idx}: {test_case['用例名称']} 执行失败: {e}")
@@ -91,4 +96,4 @@ class TestCaseExecutor:
 
         finally:
             self.excel_paser.beautify_excel_file()
-        
+            # pass

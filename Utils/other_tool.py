@@ -53,9 +53,9 @@ class TransformUtils:
         处理测试步骤的 key 和 value，根据 step_type 返回解析后的键值对。
         """
         key = step.key
-        value = step.value
-        # value = step.value.replace(' ', '') if isinstance(step.value, str) else step.value  # Ensuring string value processing
-        
+        # 去掉step.value去空格处理
+        value = step.value if isinstance(step.value, str) else step.value  # Ensuring string value processing
+
         if key.startswith('['):
             try:
                 data = key[1:-1].split(',')

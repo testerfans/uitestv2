@@ -44,69 +44,135 @@
         );
     }
 
-    // function isVisible(element) {
-    //     /** Checks if an element is visible and not obscured */
-    //     if (!element) return false;
-    
-    //     const style = window.getComputedStyle(element);
-    //     const rect = element.getBoundingClientRect();
-    
-    //     if (style.display === 'none' || style.visibility === 'hidden' || rect.width <= 0 || rect.height <= 0) {
-    //         return false;
-    //     }
-    
-    //     const isElementBehind = rect.top < 0 || rect.left < 0 || rect.bottom > window.innerHeight || rect.right > window.innerWidth;
-    //     if (isElementBehind) return false;
-    
-    //     const elementsUnder = document.elementsFromPoint(rect.left + window.scrollX, rect.top + window.scrollY);
-    
-    //     let continueCount = 0;
-    //     const maxContinues = 3;
-    
-    //     for (let i = 0; i < elementsUnder.length; i++) {
-    //         const el = elementsUnder[i];
-    //         console.log(`Layer ${i}:`, el.tagName, el === element ? 'Target' : 'Not target', 'Continue count:', continueCount);
-    
-    //         if (el.tagName.toLowerCase() !== 'a' && element === el) {
-    //             console.log('Visible: Target found (non-a)');
-    //             return true; // 目标元素是非 <a>，可见
-    //         } else if (el.tagName.toLowerCase() !== 'a' && element !== el) {
-    //             continueCount++;
-    //             console.log('Continue (non-a), count:', continueCount);
-    //             if (continueCount > maxContinues) {
-    //                 console.log('Exceeded max layers');
-    //                 return false; // 非 <a> 遮挡超过 5 层
-    //             }
-    //             continue;
-    //         } else if (el.tagName.toLowerCase() === 'a' && element !== el) {
-    //             console.log('Continue (a), count unchanged');
-    //             continue; // <a> 不计入遮挡层数
-    //         } else if (el.tagName.toLowerCase() === 'a' && element === el) {
-    //             console.log('Visible: Target found (a)');
-    //             return true; // 目标元素是 <a>，可见
-    //         }
-    //     }
-    // }
 
     function isOnTheVisible(element) {
         const rect = element.getBoundingClientRect();
         return rect.width > 0 && rect.height > 0;
     }
-    
+
     function isCovered(element) {
         const rect = element.getBoundingClientRect();
-        // const centerX = rect.left + rect.width / 2;
-        // const centerY = rect.top + rect.height / 2;
-        const centerX = rect.left;
-        const centerY = rect.top;
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
         const topElement = document.elementFromPoint(centerX, centerY);
         return topElement && !element.contains(topElement); // 如果点击点不是自身或子元素，则说明被遮挡
     }
-    
+
     function isVisible(element) {
         return isOnTheVisible(element) && !isCovered(element);
-    }
-    
+    } // 这个需要修改下， 后续表格内的链接会有遮挡
+
+//------------------------------先注释掉这段代码------------------------------
+//function isVisible(element) {
+//        /** Checks if an element is visible and not obscured */
+//        if (!element) return false;
+//
+//        const style = window.getComputedStyle(element);
+//        const rect = element.getBoundingClientRect();
+//
+//        if (style.display === 'none' || style.visibility === 'hidden' || rect.width <= 0 || rect.height <= 0) {
+//            return false;
+//        }
+//
+//        const isElementBehind = rect.top < 0 || rect.left < 0 || rect.bottom > window.innerHeight || rect.right > window.innerWidth;
+//        if (isElementBehind) return false;
+//
+//        const elementsUnder = document.elementsFromPoint(rect.left + window.scrollX, rect.top + window.scrollY);
+//
+//        let continueCount = 0;
+//        const maxContinues = 3;
+//
+//        for (let i = 0; i < elementsUnder.length; i++) {
+//            const el = elementsUnder[i];
+//            console.log(`Layer ${i}:`, el.tagName, el === element ? 'Target' : 'Not target', 'Continue count:', continueCount);
+//
+//            if (el.tagName.toLowerCase() !== 'a' && element === el) {
+//                console.log('Visible: Target found (non-a)');
+//                return true; // 目标元素是非 <a>，可见
+//            } else if (el.tagName.toLowerCase() !== 'a' && element !== el) {
+//                continueCount++;
+//                console.log('Continue (non-a), count:', continueCount);
+//                if (continueCount > maxContinues) {
+//                    console.log('Exceeded max layers');
+//                    return false; // 非 <a> 遮挡超过 5 层
+//                }
+//                continue;
+//            } else if (el.tagName.toLowerCase() === 'a' && element !== el) {
+//                console.log('Continue (a), count unchanged');
+//                continue; // <a> 不计入遮挡层数
+//            } else if (el.tagName.toLowerCase() === 'a' && element === el) {
+//                console.log('Visible: Target found (a)');
+//                return true; // 目标元素是 <a>，可见
+//            }
+//        }
+//    }
+
+//---------------------------------------------------------
+
+//    const DOM_CACHE = {
+//    boundingRects: new WeakMap(),
+//    computedStyles: new WeakMap(),
+//    clearCache: () => {
+//        DOM_CACHE.boundingRects = new WeakMap();
+//        DOM_CACHE.computedStyles = new WeakMap();
+//    }
+//};
+//
+///**
+// * 检查元素是否可见，并判断是否在最上层
+// * @param {HTMLElement} element - 要检查的元素
+// * @returns {boolean} - 元素是否可见且在最上层
+// */
+//function isVisible(element) {
+//    if (!element) return false;
+//
+//    const style = getCachedComputedStyle(element);
+//
+//    // 基本可见性检查
+//    const isBasicallyVisible = (
+//        element.offsetWidth > 0 &&
+//        element.offsetHeight > 0 &&
+//        style.visibility !== "hidden" &&
+//        style.display !== "none"
+//    );
+//
+//    if (!isBasicallyVisible) return false;
+//
+//    // 获取元素边界矩形
+//    const rect = element.getBoundingClientRect();
+//
+//    // 检查元素是否在视口中
+//    const isInViewport = (
+//        rect.top >= 0 &&
+//        rect.left >= 0 &&
+//        rect.bottom <= window.innerHeight &&
+//        rect.right <= window.innerWidth
+//    );
+//
+//    // 检查是否被其他元素遮挡
+//    const elementAtPoint = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+//    const isTopmost = elementAtPoint === element || element.contains(elementAtPoint);
+//
+//    return isInViewport && isTopmost;
+//}
+//
+//function getCachedComputedStyle(element) {
+//    if (!element) return null;
+//
+//    if (DOM_CACHE.computedStyles.has(element)) {
+//        if (debugMode && PERF_METRICS) {
+//            PERF_METRICS.cacheMetrics.computedStyleCacheHits++;
+//        }
+//        return DOM_CACHE.computedStyles.get(element);
+//    }
+//
+//    const style = window.getComputedStyle(element);
+//    if (style) {
+//        DOM_CACHE.computedStyles.set(element, style);
+//    }
+//    return style;
+//}
+//---------------------------------------------------------
 
     function isEditable(element) {
         /** Determines if an element is editable */
@@ -153,7 +219,7 @@
         }
         return dataTestId;
     }
-    // 后续修改一下，先使用js判断是否可以点击，再根据自定义规则去进行判断
+
     function isElementClickable(element, type) {
         const tagName = element.tagName.toLowerCase();
     
@@ -161,7 +227,7 @@
         if (['标签', '纯文本'].includes(type)) {
             return false;
         }
-        if (['一级菜单', '二级菜单', '下拉框'].includes(type)) {
+        if (['一级菜单', '二级菜单'].includes(type)) {
             return true;
         }
     
@@ -259,12 +325,6 @@
             case 'textarea':
                 return '输入框';
             case 'button':
-                const prevSibling = element.previousElementSibling;
-                if (prevSibling && 
-                    prevSibling.tagName.toLowerCase() === 'input' && 
-                    prevSibling.getAttribute('type') === 'file') {
-                    return '上传';
-                } 
                 return '按钮';
                 // break;
             case 'a':
@@ -410,7 +470,6 @@
         const elements = root.getElementsByTagName('*');
 
         for (const element of elements) {
-            const subtype = []; // 定义 subtype 数组
             const tagName = element.tagName.toLowerCase();
             const classList = Array.from(element.classList);
             const attributes = getAttributes(element);
