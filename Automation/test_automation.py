@@ -5,6 +5,7 @@ from Utils.logging_utils import LoggingUtils
 from Utils.other_tool import TransformUtils
 from Controller.action import Action
 from Automation.browser_automation import BrowserAutomation
+from Browser.context_manager import ContextManager
 from Test.TestArrange.excel_parser import ExcelTestCaseParser
 from Test.TestArrange.test_execution import TestCaseExecutor
 
@@ -20,6 +21,7 @@ class TestAutomation:
         self.system_name = browser_automation.system_name
         self.action = browser_automation.action
         self.dom_analyzer = browser_automation.dom_analyzer
+        self.context :ContextManager = browser_automation.context
         
 
     def run_automation(self) -> None:
@@ -87,7 +89,7 @@ class TestAutomation:
             logger.info(f"开始执行测试用例 for {menu} -> {submenu}")
             excel_paser = ExcelTestCaseParser(self.system_name)
             test_cases = excel_paser.load_test_cases(menu, submenu)
-            executor = TestCaseExecutor(excel_paser, action, test_cases, self.system_name, menu, submenu)  # 创建 TestCaseExecutor 实例
+            executor = TestCaseExecutor(self.context,excel_paser, action, test_cases, self.system_name, menu, submenu)  # 创建 TestCaseExecutor 实例
             executor.execute()  # 执行测试用例
         except Exception as e:
             logger.error(f"{e}")  

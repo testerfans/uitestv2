@@ -2,17 +2,18 @@ import logging
 from typing import List, Dict
 from Controller.action import Action
 from Utils.other_tool import TransformUtils
+from Browser.context_manager import ContextManager
 from Test.TestArrange.excel_parser import ExcelTestCaseParser
 from DomManage.dom_cleaner import DOMCleaner
 from Utils.ai_assert import AIAssert
-import asyncio
+
 
 logger = logging.getLogger(__name__)
 
 class TestCaseExecutor:
     """负责执行测试用例的类"""
 
-    def __init__(self, excel_paser:ExcelTestCaseParser , action:Action, test_cases: List[Dict,], system_name: str, menu:str, submenu:str):
+    def __init__(self, context:ContextManager,  excel_paser:ExcelTestCaseParser , action:Action, test_cases: List[Dict,], system_name: str, menu:str, submenu:str):
         """初始化测试用例执行器"""
         self.action = action
         self.test_cases = test_cases
@@ -20,6 +21,7 @@ class TestCaseExecutor:
         self.menu = menu
         self.submenu = submenu
         self.excel_paser = excel_paser
+        self.context = context
         logger.debug(f"初始化 TestCaseExecutor，测试用例数量: {len(test_cases)}")
 
     # 这个有序能变成 pytest 参数化的形式吗，或者用pytest去收集测试用例
@@ -32,11 +34,12 @@ class TestCaseExecutor:
 
         for idx, test_case in enumerate(self.test_cases, 1):
             try:
+                self.context.start_chunk_recording()
                 self._execute_single_case(test_case, idx)
             except Exception as e:
                 logger.error(f"测试用例 {idx}: {test_case['用例名称']} 执行失败: {e}")
-            # finally:
-            #     self.action.clean_up()
+            finally:
+                self.context.stop_chunk_recording(f'Records/{self.system_name}', f'{test_case['用例名称']}')
 
         logger.info(f"所有 {len(self.test_cases)} 个测试用例执行完成")
 

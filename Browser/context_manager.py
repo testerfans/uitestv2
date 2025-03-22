@@ -33,6 +33,7 @@ class ContextManager:
         负责创建浏览器上下文并管理上下文中的页面。
         """
         try:
+            
             # 创建唯一的上下文 ID 用于标识此浏览器上下文
             self.context_id = str(uuid.uuid4())
             logger.debug(f'浏览器上下文: {self.context_id}')
@@ -50,6 +51,7 @@ class ContextManager:
                 record_har_path=os.path.join(config.trace_path, f'{self.context_id}.har') if config.trace_path else None,
                 record_har_url_filter=config.record_har_url_filter
             )
+
         except Exception as e:
             logger.error(f"创建浏览器上下文失败: {str(e)}")
             raise RuntimeError("创建浏览器上下文失败.") from e
@@ -75,3 +77,51 @@ class ContextManager:
         except Exception as e:
             logger.error(f"关闭浏览器上下文失败 {self.context_id}: {str(e)}")
             raise RuntimeError(f"关闭浏览器上下文失败 {self.context_id}.") from e
+        
+    def start_recording(self):
+        """开启页面操作录制
+        """
+        try:
+            
+            self.playwright_context.tracing.start(
+                screenshots=True,
+                snapshots=True,
+                sources=True
+            )
+            # logger.info(f"开始录制: {trace_file}")
+        except Exception as e:
+            # logger.error(f"开启录制失败: {str(e)}")
+            raise RuntimeError(f"开启录制失败: {str(e)}") from e
+
+    def stop_recording(self):
+        """
+        停止页面操作录制并保存文件
+        """
+        try:
+            self.playwright_context.tracing.stop()
+        except Exception as e:
+            # logger.error(f"停止录制失败: {str(e)}")
+            raise RuntimeError(f"停止录制失败: {str(e)}") from e
+        
+    
+    def start_chunk_recording(self):
+        """开始一个新的录制段"""
+        try:
+            self.playwright_context.tracing.start_chunk()
+        except Exception as e:
+            # logger.error(f"开启 chunk 录制失败: {str(e)}")
+            raise RuntimeError(f"开启 chunk 录制失败: {str(e)}") from e
+        
+    
+    def stop_chunk_recording(self, trace_dir: str, trace_name: str = "trace"):
+        """停止当前录制段并保存"""
+        try:
+            if not trace_dir:
+                raise ValueError("trace_dir 不能为空")
+            os.makedirs(trace_dir, exist_ok=True)
+            trace_file = os.path.join(trace_dir, f"{trace_name}_{self.context_id}.zip")
+            self.playwright_context.tracing.stop_chunk(path=trace_file)
+            # logger.info(f"录制 chunk 完成: {trace_file}")
+        except Exception as e:
+            # logger.error(f"停止 chunk 录制失败: {str(e)}")
+            raise RuntimeError(f"停止 chunk 录制失败: {str(e)}") from e

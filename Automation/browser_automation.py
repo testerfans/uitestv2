@@ -2,6 +2,7 @@ import logging
 from typing import Optional
 from Utils.config_loader import Config
 from Browser.browser_manager import BrowserManager
+from Browser.context_manager import ContextManager
 from Browser.page_manager import PageManager
 from DomManage.dom_analyse import DOMElementAnalyzer
 from Controller.action import Action
@@ -19,6 +20,7 @@ class BrowserAutomation:
         self.system_name: str = self.config.get_system_name()
         self.action: Optional[Action] = None
         self.cleanup_func = None
+        self.context :ContextManager = None
 
     def setup(self) -> 'BrowserAutomation':
         """登录测试系统"""
@@ -31,8 +33,9 @@ class BrowserAutomation:
             raise ValueError("配置文件不完整，缺少 URL、账号或密码")
 
         browser: BrowserManager =  BrowserManager().launch()
-        context =  browser.new_context()
-        page: PageManager =  context.new_page() 
+        self.context =  browser.new_context()
+        self.context.start_recording()
+        page: PageManager =  self.context.new_page() 
         self.dom_analyzer = DOMElementAnalyzer(page)
         self.action = Action(page, self.dom_analyzer)
 
@@ -53,7 +56,7 @@ class BrowserAutomation:
             logger.error(f"登录过程失败: {e}")
             raise
 
-        self.cleanup_func = lambda: (context.close(), browser.close())
+        self.cleanup_func = lambda: (self.context.close(), browser.close())
         return self
 
     def cleanup(self) -> None:

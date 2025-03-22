@@ -232,7 +232,7 @@ class PageManager:
         try:
             locator.scroll_into_view_if_needed(timeout=timeout)
         except Exception as e:
-            logger.error(f"滚动元素失败: {e}")
+            logger.debug(f"滚动元素失败: {e}")
 
     def save_download(self, download_dir: Optional[str] = None, locator: Optional[Locator] = None) -> Optional[str]:
         """保存下载文件，可通过定位器触发下载。"""
