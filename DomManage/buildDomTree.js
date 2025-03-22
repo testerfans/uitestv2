@@ -6,8 +6,8 @@
     ];
 
     const TYPE_PREFIX_MAP = {
-        '表头': '表头-',
-        '分页按钮': '分页按钮-'
+        '表头': '表头-'
+        // '分页按钮': '分页按钮-'
     };
 
     const DATE_KEYWORDS = ['日期', '时间', '开始', '结束', '年', '月', '日'];
@@ -426,10 +426,15 @@
             let text = determineElementText(element, type, attributes, textContent);
             if (!text && type !== '表格') continue;
 
-            if (TYPE_PREFIX_MAP[type]) {
-                if (text === '•••') {
-                    text = attributes['title'];
+            if (type ==='分页按钮'){
+                text = `第${text}页`;
+                if (text === '第•••页') {
+                    title = attributes['title'];
+                    text = `${title}`;
                 }
+            };
+
+            if (TYPE_PREFIX_MAP[type]) {
                 text = `${TYPE_PREFIX_MAP[type]}${text}`;
             } ;
 
