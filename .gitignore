@@ -51,3 +51,5 @@ DomManage/行为审计UAS/数据加解密-下载地址管理_object_model.json
 DomManage/行为审计UAS/行为审计UAS_object_model.json
 Test/TestFiles/导入收料sn模版.xlsx
 Records/行为审计UAS/
+Records/X-PIMS/test-006.zip
+Test/TestArrange/__pycache__/generate_html_report.cpython-313.pyc

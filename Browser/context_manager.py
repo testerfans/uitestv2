@@ -93,15 +93,15 @@ class ContextManager:
             # logger.error(f"开启录制失败: {str(e)}")
             raise RuntimeError(f"开启录制失败: {str(e)}") from e
 
-    def stop_recording(self):
-        """
-        停止页面操作录制并保存文件
-        """
-        try:
-            self.playwright_context.tracing.stop()
-        except Exception as e:
-            # logger.error(f"停止录制失败: {str(e)}")
-            raise RuntimeError(f"停止录制失败: {str(e)}") from e
+    # def stop_recording(self):
+    #     """
+    #     停止页面操作录制并保存文件
+    #     """
+    #     try:
+    #         self.playwright_context.tracing.stop()
+    #     except Exception as e:
+    #         # logger.error(f"停止录制失败: {str(e)}")
+    #         raise RuntimeError(f"停止录制失败: {str(e)}") from e
         
     
     def start_chunk_recording(self):
@@ -119,7 +119,7 @@ class ContextManager:
             if not trace_dir:
                 raise ValueError("trace_dir 不能为空")
             os.makedirs(trace_dir, exist_ok=True)
-            trace_file = os.path.join(trace_dir, f"{trace_name}_{self.context_id}.zip")
+            trace_file = os.path.join(trace_dir, f"{trace_name}.zip")
             self.playwright_context.tracing.stop_chunk(path=trace_file)
             # logger.info(f"录制 chunk 完成: {trace_file}")
         except Exception as e:

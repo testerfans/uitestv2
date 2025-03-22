@@ -1,0 +1,37 @@
+"""
+<!DOCTYPE html>
+<html>
+<head>
+    <title>自动化测试结果 - {{ system_name }} - {{ start_time.split()[0] }}</title>
+    <style>
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .pass { color: green; }
+        .fail { color: red; }
+    </style>
+</head>
+<body>
+    <h1>自动化测试结果</h1>
+    <h2>概要</h2>
+    <p>系统名称: {{ system_name }}</p>
+    <p>开始时间: {{ start_time }}</p>
+    <p>结束时间: {{ end_time }}</p>
+    <p>总用例数: {{ total }} | 成功: {{ passed }} | 失败: {{ failed }} | 跳过: 0</p>
+    <h2>测试用例详情</h2>
+    <table>
+        <tr><th>序号</th><th>用例名称</th><th>状态</th><th>耗时 (秒)</th><th>失败原因</th><th>附件</th></tr>
+        {% for result in results %}
+        <tr>
+            <td>{{ result.index }}</td>
+            <td>{{ result.name }}</td>
+            <td class="{{ result.status.lower() }}">{{ result.status }}</td>
+            <td>{{ result.duration }}</td>
+            <td>{{ result.error or '-' }}</td>
+            <td><a href="{{ result.trace }}">Trace</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>
+"""

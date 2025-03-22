@@ -1,9 +1,12 @@
 import logging
+import time
+from datetime import datetime
 from typing import List, Dict
 from Controller.action import Action
 from Utils.other_tool import TransformUtils
 from Browser.context_manager import ContextManager
 from Test.TestArrange.excel_parser import ExcelTestCaseParser
+from Test.TestArrange.generate_html_report import GenerateReport
 from DomManage.dom_cleaner import DOMCleaner
 from Utils.ai_assert import AIAssert
 
@@ -22,6 +25,7 @@ class TestCaseExecutor:
         self.submenu = submenu
         self.excel_paser = excel_paser
         self.context = context
+        self.results = []
         logger.debug(f"初始化 TestCaseExecutor，测试用例数量: {len(test_cases)}")
 
     # 这个有序能变成 pytest 参数化的形式吗，或者用pytest去收集测试用例
@@ -31,17 +35,35 @@ class TestCaseExecutor:
             logger.warning("测试用例列表为空，无需执行")
             return
         
-
+        start_time = datetime.now()
         for idx, test_case in enumerate(self.test_cases, 1):
+            case_name = test_case.get('用例名称', f"case-{idx}")
+            start_case_time = time.time()
+            status = "Pass"
+            error_msg = ""
+            trace_file = f"Records/{self.system_name}/{case_name}.zip"
             try:
                 self.context.start_chunk_recording()
                 self._execute_single_case(test_case, idx)
             except Exception as e:
                 logger.error(f"测试用例 {idx}: {test_case['用例名称']} 执行失败: {e}")
+                status = "Fail"
+                error_msg = str(e)
             finally:
-                self.context.stop_chunk_recording(f'Records/{self.system_name}', f'{test_case['用例名称']}')
+                self.context.stop_chunk_recording(f'Records/{self.system_name}', f'{case_name}')
+                duration = time.time() - start_case_time
+                self.results.append({
+                    "index": idx,
+                    "name": case_name,
+                    "status": status,
+                    "duration": f"{duration:.2f}",
+                    "error": error_msg,
+                    "trace": trace_file
+                })
 
+        end_time = datetime.now()
         logger.info(f"所有 {len(self.test_cases)} 个测试用例执行完成")
+        GenerateReport(self.system_name, self.results).generate_html_report(start_time, end_time)
 
 
     def _execute_single_case(self, test_case: Dict, case_index: int) -> None:
