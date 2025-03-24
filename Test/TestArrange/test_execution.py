@@ -139,7 +139,7 @@ class TestCaseExecutor:
         except Exception as e:
             logger.error(f"执行测试用例{case_index}: {test_case['用例名称']}失败: {e}")
             self.excel_parser.update_excel_result(file_path, sheet_name,test_case['用例名称'], [f"执行测试用例{case_index}: {test_case['用例名称']}失败: {e}"])
-            return False
+            raise ValueError(f"执行测试用例{case_index}: {test_case['用例名称']}失败: {e}")
 
 
     def get_thread_duration(self) -> float:
