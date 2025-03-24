@@ -392,6 +392,7 @@
         if (type === '每页数据量') return '每页数据量';
         if (type === '表格') return null;
         if (type === '关闭按钮') return '关闭';
+        if (type === '按钮' && getDeepText(element)) return '取消';
         if (type === '页面跳转输入框') return '页面跳转';
         if (['数据项', '数据项-链接', '数据项-输入框'].includes(type)  ) {
 			const tagName = element.tagName.toLowerCase();
