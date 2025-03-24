@@ -379,13 +379,18 @@
                     return text;
                 }
         }
-        if (type === '日期清空') return '日期清空';
+        if (type === '日期清空') {
+            let formItem = element.closest('.ant-form-item');
+            const label = formItem?.querySelector('.ant-form-item-label label');
+            const labelText = label ? getOwnText(label) : '';
+            return `${labelText}-日期清空`};
         if (type === 'radio') {
             const formItem = element.closest('.ant-form-item');
             if (!formItem) return null;
             const label = formItem.querySelector('.ant-form-item-required');
             const labelText = label ? getOwnText(label) : '';
-            return `${labelText}-${getDeepText(element)}`.trim();
+            if (!labelText) {return `${getDeepText(element)}`.trim();} 
+            else { return `${labelText}-${getDeepText(element)}`.trim();}
         }
         if (type === '上一页') return '上一页';
         if (type === '下一页') return '下一页';
@@ -472,7 +477,13 @@
                 subtype.push('页面跳转')
             }
 
-            let additional_visible = (element.closest('td') && element.tagName === 'A') ? true : false;
+            const additional_visible = element.closest('td') && element.tagName === 'A' ? true : false;
+
+            // Check if element is an <input> inside a <span> with specific class and overflow
+            const spanAncestor = element.closest('div.ant-modal-content');
+            const additional_visible_2 = spanAncestor  && 
+                                        window.getComputedStyle(spanAncestor).overflow === 'visible' && 
+                                        element.tagName === 'INPUT' ? true : false;
 
             result.push({
                 tagName,
@@ -485,7 +496,7 @@
                 readonly: element.hasAttribute('readonly'),
                 iframe: inIframe,
                 state: {
-                    isVisible: isVisible(element) || additional_visible,
+                    isVisible: isVisible(element) || additional_visible || additional_visible_2,
                     isClickable,
                     isEditable: isEditable(element),
                     isNavigatable: isNavigatable(element)

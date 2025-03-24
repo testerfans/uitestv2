@@ -140,8 +140,7 @@ class ExcelTestCaseParser:
 
     def _process_single_value(self, value: str, use_context: List[TestStep] = None) -> str:
         """
-        处理单个值（不含日期分隔符）
-
+        处理单个值（不含日期分隔符）  
         参数:
             value: 单个值字符串
             use_context: 用于$引用的上下文
@@ -159,15 +158,26 @@ class ExcelTestCaseParser:
 
             if value.startswith("$"):
                 return self.value_handlers["$"](value, use_context)
+            
 
             is_valid, processed_value = self._check_and_replace_brackets(value)
             if not is_valid:
                 raise ValueError(f"括号不匹配或无效: {value}")
             # 提取括号内的内容，支持所有类型的括号
+            found_brackets = False
             for start, end in self.bracket_pairs.items():
                 if processed_value.startswith(start) and processed_value.endswith(end):
+                    # Return content inside brackets
+                    found_brackets = True
                     return processed_value[len(start):-len(end)].strip()
-            return processed_value  # 如果没有括号，返回原值（但前面已要求必须有括号）
+
+            # If no brackets are found, raise an error
+            if not found_brackets:
+                raise ValueError(f"值中未找到括号: {processed_value}")
+
+            # This line is unreachable due to the raise above, but kept for clarity
+            return processed_value
+        
         except Exception as e:
             raise ValueError(f"处理单个值失败: {e}")
 
@@ -302,6 +312,7 @@ class ExcelTestCaseParser:
                     test_case = {
                         "用例名称": test_name,
                         "优先级": str(row.get("优先级", "")),
+                        "检查点": str(row.get("检查点", "")),
                         "前置条件": pre_test_steps,
                         "测试步骤": test_steps,
                         "断言": assert_infos,

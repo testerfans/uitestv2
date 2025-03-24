@@ -179,8 +179,8 @@ class DOMElementAnalyzer:
                 # logger.debug(f"找到唯一可点击元素: {clickable_matches[0]}")
                 # return clickable_matches[0]
         except Exception as e:
-            # logger.error(f"查找文本 '{text}' 的元素失败: {e}")
-            raise ValueError(f"查找文本 '{text}' 的元素失败: {e}")
+            # logger.error(f"查找文本 '{text}' 的元素失败: e{e}")
+            raise e
             
 
     def _find_element_by_text(self, text: str, elem_type: Optional[str] = None) -> Optional[Dict]:
@@ -201,7 +201,7 @@ class DOMElementAnalyzer:
             if not matches:
                 # logger.error(f"未找到文本 '{text}' 的元素" + (f" (类型: {elem_type})" if elem_type else ""))
                 self._append_to_file(f"未找到文本 '{text}' 的元素")
-                raise ValueError(f"未找到文本 '{text}' 的元素")
+                raise ValueError(f"未找到文本为 '{text}' 的元素")
 
             if len(matches) == 1:
                 logger.debug(f"找到唯一元素: {matches[0]}")
@@ -234,7 +234,7 @@ class DOMElementAnalyzer:
 
         except Exception as e:
             # logger.error(f"查找文本 '{text}' 的元素失败: {e}")
-            raise ValueError(f"查找文本 '{text}' 的元素失败: {e}")
+            raise e
         
     def find_cacel_elements(self):
         texts = ['关闭','取消']
@@ -288,7 +288,7 @@ class DOMElementAnalyzer:
             return action_type, subtype, locator, states
         except Exception as e:
             # logger.error(f"获取文本 '{text}' 的操作信息失败: {e}")
-            raise ValueError(f"获取文本 '{text}' 的操作信息失败: {e}")
+            raise e
 
     def validate_menu_relationship(self, menu_mapping: Dict[str, str]) -> bool:
         """验证一二级菜单是否存在及其层级关系。"""

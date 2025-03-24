@@ -55,7 +55,7 @@ class TransformUtils:
         key = step.key
         value = step.value 
 
-        pattern = r"[\w\u4e00-\u9fa5]+(\[[^\]]*\])+"
+        pattern = r"([\w\u4e00-\u9fa5-]+)\[([^\]]*)\](?:\[[^\]]*\])?"
 
         if  re.match(pattern, key):
             key = "表头-" + key

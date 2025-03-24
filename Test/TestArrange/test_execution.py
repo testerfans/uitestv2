@@ -1,5 +1,5 @@
 import logging
-import time, re
+import time, os
 from typing import List, Dict
 from Controller.action import Action
 from Utils.other_tool import TransformUtils
@@ -54,11 +54,15 @@ class TestCaseExecutor:
         self.thread_start_time = time.time()  # 记录线程开始时间
 
         for idx, (file_path, sheet_name, test_case) in enumerate(self.test_cases, start=1):
+            
             case_name = test_case.get('用例名称', f"case-{idx}")
+            case_description = test_case.get('检查点','')
             start_case_time = time.time()
             status = "Pass"
             error_msg = ""
-            trace_file = f"Records/{self.system_name}/{case_name}.zip"
+            path = f"{os.path.basename(file_path)}_{sheet_name}_{case_name}"
+            trace_file = f"Records/{self.system_name}/{path}.zip"
+            screenshot_file = f"Screenshot/{self.system_name}/{path}.png"
 
             try:
                 self.context.start_chunk_recording()
@@ -68,16 +72,19 @@ class TestCaseExecutor:
                 status = "Fail"
                 error_msg = str(e)
             finally:
-                self.context.stop_chunk_recording(f'Records/{self.system_name}', case_name)
+                self.action.clean_up(self.system_name) # 还是要加上后置处理
+                self.context.stop_chunk_recording(f'Records/{self.system_name}', f"{path}")
                 duration = time.time() - start_case_time
                 self.results.append({
                     "index": idx,
                     "sheet": sheet_name,
                     "name": case_name,
+                    "description": case_description,
                     "status": status,
                     "duration": f"{duration:.2f}s",
                     "error": error_msg,
-                    "trace": trace_file
+                    "trace": trace_file,
+                    'screenshot': screenshot_file
                 })
 
         thread_duration = time.time() - self.thread_start_time
@@ -130,13 +137,17 @@ class TestCaseExecutor:
                     result = checker.ai_assert(step.value, table_json)
                     assertion_results.append(result)
                 else: 
-                    
-                    result = self.action.assert_have_value(step.key, step.value, page_name=self.system_name, menu_levels = {}, obscure_select = True)
-                    assertion_results.append(result)
+                    if step.value == '':
+                        result = self.action.assert_text_exist(step.key, step.value, obscure_select = True)
+                        assertion_results.append(result)
+                    else:
+                        result = self.action.assert_have_value(step.key, step.value, page_name=self.system_name, menu_levels = {}, obscure_select = True)
+                        assertion_results.append(result)
                     
             self.excel_parser.update_excel_result(file_path, sheet_name,test_case['用例名称'], assertion_results)
 
         except Exception as e:
+            self.action.take_screenshot(self.system_name, file_path, sheet_name,test_case['用例名称'], full_page = True)
             logger.error(f"执行测试用例{case_index}: {test_case['用例名称']}失败: {e}")
             self.excel_parser.update_excel_result(file_path, sheet_name,test_case['用例名称'], [f"执行测试用例{case_index}: {test_case['用例名称']}失败: {e}"])
             raise ValueError(f"执行测试用例{case_index}: {test_case['用例名称']}失败: {e}")

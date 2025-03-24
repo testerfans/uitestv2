@@ -154,7 +154,6 @@ class PageManager:
         base_dir = screenshot_dir if screenshot_dir else os.getcwd()
         try:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            generator = FilePathGenerator(base_directory=base_dir)
             file_paths = []
 
             js_script = """
@@ -193,7 +192,7 @@ class PageManager:
                         logger.warning(f"跳过无效的 locator（索引 {idx}）")
                         continue
                     filename = f"{prefix}_element_{idx}_{timestamp}.png"
-                    full_path = generator.generate_unique_filepath("", filename)
+                    full_path = os.path.join(base_dir, filename)
 
                     if clip:
                         data_url = self.execute_js(js_script, locator, args=clip, wait_after=False)
@@ -209,8 +208,8 @@ class PageManager:
                         file_paths.append(full_path)
                         logger.info(f"元素截图保存至: {full_path}")
             else:
-                filename = f"{prefix}_{timestamp}.png"
-                full_path = generator.generate_unique_filepath("", filename)
+                filename = f"{prefix}.png"
+                full_path = os.path.join(base_dir, filename)
                 screenshot_options = {"path": full_path, "full_page": full_page}
                 if clip:
                     screenshot_options["clip"] = clip

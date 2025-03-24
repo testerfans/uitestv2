@@ -2,8 +2,7 @@ import logging
 from typing import  Dict, Any, Callable, Tuple
 from Browser.page_manager import PageManager
 from DomManage.dom_analyse import DOMElementAnalyzer
-from playwright.sync_api import  Locator
-import re
+import re,os
 
 logger = logging.getLogger(__name__)
 
@@ -67,6 +66,30 @@ class Action:
         except Exception as e:
             # logger.error(f"确保元素 '{text}' 可操作失败: {e}")
             raise ValueError(f"确保元素 '{text}' 可操作失败: {e}")
+        
+    def assert_text_exist(self, text: str, value: Any = None, obscure_select = False):
+        try:
+            action_type,subtype, locator, status = self.analyzer.get_action_info(text, obscure_select = obscure_select)
+            assert locator , f"{text}存在"
+            result = {
+                "status": "success",
+                "message": "{text}存在"
+            }
+            return result
+        except AssertionError as e:
+            # Handle assertion error when the values do not match
+            result = {
+                "status": "failure",
+                "message": f"Assertion failed for element with text '{text}': {str(e)}"
+            }
+            return result
+        except Exception as e:
+            # Handle any other exceptions that might occur
+            result = {
+                "status": "error",
+                "message": f"An error occurred while checking value for element with text '{text}': {str(e)}"
+            }
+            return result
 
     def assert_have_value(self, text: str, value: Any = None, page_name: str = None, menu_levels: list = None, obscure_select = False):
         try:
@@ -117,8 +140,8 @@ class Action:
         新增： 支持 表格内 链接，输入框 文本直接查询或者输入
         """
         action_type = None
-        # column_pattern = r"^[\u4e00-\u9fa5a-zA-Z]+\[\d+\]$"
-        column_pattern = r"^([\u4e00-\u9fa5a-zA-Z0-9\-]+)\[(\d+)\]$"
+        column_pattern = r"([\w\u4e00-\u9fa5-]+)\[([^\]]*)\](?:\[[^\]]*\])?"
+        # column_pattern = r"^([\u4e00-\u9fa5a-zA-Z0-9\-]+)\[(\d+)\]$"
         try:
             if match := re.match(column_pattern, text):
                 column_name = match.group(1)  # 中文/英文部分
@@ -277,12 +300,17 @@ class Action:
 
     
     # @DOMElementAnalyzer.extract_elements_decorator()
-    def clean_up(self):
+    def clean_up(self, sysname):
         locator = self.analyzer.find_cacel_elements()
         if locator:
             self.page_manager.click_element(locator)
-        self.analyzer.extract_elements(page_name='登录界面')
+        self.analyzer.extract_elements(page_name=sysname)
 
+    def take_screenshot(self, system_name, file_path, sheet_name, test_name, full_page = True):
+        screenshot_dir = os.path.join('Screenshot', system_name)
+        os.makedirs(screenshot_dir, exist_ok=True)
+        prefix = f"{os.path.basename(file_path)}_{sheet_name}_{test_name}"
+        self.page_manager.take_screenshot(prefix=prefix,full_page=full_page, screenshot_dir=screenshot_dir)
     
     
 

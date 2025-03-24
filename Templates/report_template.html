@@ -1,14 +1,38 @@
-"""
 <!DOCTYPE html>
 <html>
 <head>
     <title>自动化测试结果 - {{ system_name }} - {{ start_time.split()[0] }}</title>
     <style>
-        table { border-collapse: collapse; width: 100%; }
-        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-        th { background-color: #f2f2f2; }
-        .pass { color: green; }
-        .fail { color: red; }
+        table { 
+            border-collapse: collapse; 
+            width: 100%; 
+            table-layout: fixed; /* 固定表格布局 */
+        }
+        th, td { 
+            border: 1px solid #ddd; 
+            padding: 8px; 
+            text-align: left; 
+            word-wrap: break-word; /* 内容超长时换行 */
+            overflow-wrap: break-word; /* 兼容性支持 */
+        }
+        th { 
+            background-color: #f2f2f2; 
+        }
+        .pass { 
+            color: green; 
+        }
+        .fail { 
+            color: red; 
+        }
+        /* 固定每个列的宽度 */
+        th:nth-child(1), td:nth-child(1) { width: 5%; }  /* 序号 */
+        th:nth-child(2), td:nth-child(2) { width: 5%; } /* 用例名称 */
+        th:nth-child(3), td:nth-child(3) { width: 10%; } /* 用例描述 */
+        th:nth-child(4), td:nth-child(4) { width: 5%; } /* 状态 */
+        th:nth-child(5), td:nth-child(5) { width: 5%; } /* 耗时 */
+        th:nth-child(6), td:nth-child(6) { width: 20%; } /* 失败原因 */
+        th:nth-child(7), td:nth-child(7) { width: 10%; } /* 附件 */
+        th:nth-child(8), td:nth-child(8) { width: 10%; } /* 截图 */
     </style>
 </head>
 <body>
@@ -20,18 +44,28 @@
     <p>总用例数: {{ total }} | 成功: {{ passed }} | 失败: {{ failed }} | 跳过: 0</p>
     <h2>测试用例详情</h2>
     <table>
-        <tr><th>序号</th><th>用例名称</th><th>状态</th><th>耗时 (秒)</th><th>失败原因</th><th>附件</th></tr>
+        <tr>
+            <th>序号</th>
+            <th>用例名称</th>
+            <th>用例描述</th>
+            <th>状态</th>
+            <th>耗时 (秒)</th>
+            <th>失败原因</th>
+            <th>附件</th>
+            <th>截图</th>
+        </tr>
         {% for result in results %}
         <tr>
             <td>{{ result.index }}</td>
             <td>{{ result.name }}</td>
+            <td>{{ result.description }}</td>
             <td class="{{ result.status.lower() }}">{{ result.status }}</td>
             <td>{{ result.duration }}</td>
             <td>{{ result.error or '-' }}</td>
             <td><a href="{{ result.trace }}">Trace</a></td>
+            <td><a href="{{ result.screenshot }}">Screenshot</a></td>
         </tr>
         {% endfor %}
     </table>
 </body>
 </html>
-"""
