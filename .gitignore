@@ -53,3 +53,6 @@ Test/TestFiles/导入收料sn模版.xlsx
 Records/行为审计UAS/
 Records/X-PIMS/test-006.zip
 Test/TestArrange/__pycache__/generate_html_report.cpython-313.pyc
+Records/X-PIMS/
+Reports/X-PIMS/
+Test/TestData/X-PIMS/备件清单管理_备件换件_测试用例.xlsx

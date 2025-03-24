@@ -36,7 +36,9 @@ class Action:
             '下拉框选项': self.click,
             '上一页': self.click,
             '下一页': self.click,
-            'toggle': self.click
+            'toggle': self.click,
+            '关闭按钮': self.click,
+            '数据项-链接': self.click_table_element
         }
 
 
@@ -68,10 +70,15 @@ class Action:
 
     def assert_have_value(self, text: str, value: Any = None, page_name: str = None, menu_levels: list = None, obscure_select = False):
         try:
-            # Ensure the element is actionable and get its locator and state
-            if ',' in text: 
-                column_name = text.split(',')[0].strip()
-                row_num = text.split(',')[1].strip()
+            pattern = r"([\w\u4e00-\u9fa5-]+)(\[[^\]]*\])*(\[[^\]]*\])?"
+            if re.match(pattern, text):
+                matches = re.findall(pattern, text)
+                for match in matches:
+                    prefix = match[0]  # The prefix before the brackets (e.g., "待退物料序列号")
+                    bracket_values = [re.sub(r'\[|\]', '', s) for s in match[1:] if s] # Clean the bracketed values
+
+                column_name = prefix.strip()
+                row_num = bracket_values[0].strip()
                 action_type,subtype,locator,text = self.analyzer.find_table_element(column_name,int(row_num))
             else:
                 action_type,subtype, locator, status = self.analyzer.get_action_info(text, obscure_select = obscure_select)
@@ -120,7 +127,7 @@ class Action:
             else:
                 action_type,subtype, locator, status = self.analyzer.get_action_info(text, obscure_select=obscure_select)
             if action_type == '数据项' and subtype[0] =='链接' :
-                action_type = "链接"
+                action_type = "数据项-链接"
             elif action_type == '数据项' and subtype[0] =='输入框' :
                 action_type = "输入框"
             handler = self._action_handlers.get(action_type)
@@ -141,12 +148,24 @@ class Action:
                 return handler(text, locator, page_name=page_name, menu_levels=menu_levels)
             elif handler == self.upload:
                 handler(text, value, page_name=page_name, menu_levels=menu_levels)
+            elif handler == self.click_table_element:
+                handler(column_name, row_num, page_name=page_name, menu_levels=menu_levels)
             else:
                 handler(text, locator, page_name=page_name, menu_levels=menu_levels)
             return self
         except Exception as e:
             # logger.error(f"执行操作 '{action_type}' 失败 (text: '{text}', value: {value}): {e}")
             raise ValueError(f"执行操作 '{action_type}' 失败 (text: '{text}', value: {value}): {e}")
+
+    @DOMElementAnalyzer.extract_elements_decorator()
+    def click_table_element(self, column_name, row_num, page_name: str = None, menu_levels: list = None):
+        try:
+            action_type,subtype,locator,text = self.analyzer.find_table_element(column_name,int(row_num))
+            self.page_manager.click_element(locator)
+            logger.info(f"成功点击元素 (text: '{text}')")
+        except Exception as e:
+            # logger.error(f"点击元素 '{text}' 失败: {e}")
+            raise
 
     @DOMElementAnalyzer.extract_elements_decorator()
     def click(self, text: str, locator: str = None, page_name: str = None, menu_levels: list = None) -> None:

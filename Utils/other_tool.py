@@ -53,31 +53,21 @@ class TransformUtils:
         处理测试步骤的 key 和 value，根据 step_type 返回解析后的键值对。
         """
         key = step.key
-        # 去掉step.value去空格处理
-        value = step.value if isinstance(step.value, str) else step.value  # Ensuring string value processing
+        value = step.value 
 
-        column_pattern = r"^([\u4e00-\u9fa5a-zA-Z]+)\[(\d+)\]$"
+        pattern = r"[\w\u4e00-\u9fa5]+(\[[^\]]*\])+"
 
-        if key.startswith('['):
-            try:
-                data = key[1:-1].split(',')
-                header = "表头-" + data[0].strip().replace(' ', '')
-                row_num = int(data[1].strip())
-                return TestStep(key=f"{header},{row_num}", value=value)  # Return TestStep object
-            except (IndexError, ValueError) as e:
-                raise ValueError(f"错误_{key}", f"解析失败: {e}")
-        elif re.match(column_pattern, key):
+        if  re.match(pattern, key):
             key = "表头-" + key
             return TestStep(key=key.strip().replace(' ', ''), value=str(value) if value is not None else "") 
         elif key == "菜单":
             try:
-                menu_key, menu_value = str(value).split("-", 1)  # Correcting split logic to split once at the first "-" only
+                menu_key, menu_value = str(value).split("-", 1)  
                 menu_key = menu_key.strip().replace(' ', '')
                 menu_value = menu_value.strip().replace(' ', '')
-                return TestStep(key=menu_key, value=menu_value)  # Return TestStep object
+                return TestStep(key=menu_key, value=menu_value)  
             except ValueError as e:
-                raise ValueError("错误_菜单", f"解析失败: {e}")
-        
+                raise ValueError("菜单", f"解析失败: {e}")
         else:
             # 其他情况，保持 key 不变，value 转为字符串
             return TestStep(key=key.strip().replace(' ', ''), value=str(value) if value is not None else "")  # Return TestStep object

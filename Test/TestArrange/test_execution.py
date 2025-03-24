@@ -1,97 +1,124 @@
 import logging
-import time
-from datetime import datetime
+import time, re
 from typing import List, Dict
 from Controller.action import Action
 from Utils.other_tool import TransformUtils
 from Browser.context_manager import ContextManager
 from Test.TestArrange.excel_parser import ExcelTestCaseParser
-from Test.TestArrange.generate_html_report import GenerateReport
 from DomManage.dom_cleaner import DOMCleaner
 from Utils.ai_assert import AIAssert
-
+from Utils.config_loader import Config
 
 logger = logging.getLogger(__name__)
-
 class TestCaseExecutor:
     """负责执行测试用例的类"""
 
-    def __init__(self, context:ContextManager,  excel_paser:ExcelTestCaseParser , action:Action, test_cases: List[Dict,], system_name: str, menu:str, submenu:str):
-        """初始化测试用例执行器"""
-        self.action = action
-        self.test_cases = test_cases
-        self.system_name = system_name
-        self.menu = menu
-        self.submenu = submenu
-        self.excel_paser = excel_paser
-        self.context = context
-        self.results = []
-        logger.debug(f"初始化 TestCaseExecutor，测试用例数量: {len(test_cases)}")
+    def __init__(self, context: ContextManager, action: Action, excel_parser: ExcelTestCaseParser, test_cases: Dict[str, List[Dict]]):
+        """
+        初始化测试用例执行器
 
-    # 这个有序能变成 pytest 参数化的形式吗，或者用pytest去收集测试用例
+        参数:
+            context: 上下文管理器
+            action: 操作执行器
+            excel_parser: Excel 文件解析器
+            test_cases: 测试用例字典，格式为 {sheet_name: [test_case_dict]}
+            system_name: 系统名称
+            menu: 主菜单名称（默认 UnknownMenu）
+            submenu: 子菜单名称（默认 UnknownSubmenu）
+        """
+        self.context = context
+        self.action = action
+        self.excel_parser = excel_parser
+        self.test_cases = test_cases
+
+        self.config = Config()  # 加载配置文件
+        self.system_name = self.config.get_system_name() 
+
+        self.results: List[Dict] = []  # 存储每个测试用例的结果
+        self.thread_start_time = 0.0   # 线程开始时间
+
+
     def execute(self) -> None:
-        """执行所有测试用例"""
+        """
+        执行线程内测试用例，统计线程总时间和每个用例结果
+
+        功能:
+            1. 记录线程开始时间
+            2. 执行测试用例并记录结果
+            3. 生成 HTML 报告
+        """
         if not self.test_cases:
-            logger.warning("测试用例列表为空，无需执行")
+            logger.warning("测试用例字典为空，无需执行")
             return
         
-        start_time = datetime.now()
-        for idx, test_case in enumerate(self.test_cases, 1):
+        self.thread_start_time = time.time()  # 记录线程开始时间
+
+        for idx, (file_path, sheet_name, test_case) in enumerate(self.test_cases, start=1):
             case_name = test_case.get('用例名称', f"case-{idx}")
             start_case_time = time.time()
             status = "Pass"
             error_msg = ""
             trace_file = f"Records/{self.system_name}/{case_name}.zip"
+
             try:
                 self.context.start_chunk_recording()
-                self._execute_single_case(test_case, idx)
+                self._execute_single_case(file_path, sheet_name, test_case, idx)
             except Exception as e:
-                logger.error(f"测试用例 {idx}: {test_case['用例名称']} 执行失败: {e}")
+                logger.error(f"测试用例 {idx}: {case_name} 执行失败: {e}")
                 status = "Fail"
                 error_msg = str(e)
             finally:
-                self.context.stop_chunk_recording(f'Records/{self.system_name}', f'{case_name}')
+                self.context.stop_chunk_recording(f'Records/{self.system_name}', case_name)
                 duration = time.time() - start_case_time
                 self.results.append({
                     "index": idx,
+                    "sheet": sheet_name,
                     "name": case_name,
                     "status": status,
-                    "duration": f"{duration:.2f}",
+                    "duration": f"{duration:.2f}s",
                     "error": error_msg,
                     "trace": trace_file
                 })
 
-        end_time = datetime.now()
-        logger.info(f"所有 {len(self.test_cases)} 个测试用例执行完成")
-        GenerateReport(self.system_name, self.results).generate_html_report(start_time, end_time)
+        thread_duration = time.time() - self.thread_start_time
+        logger.info(f"线程执行完成，共 {len(self.results)} 个测试用例，耗时: {thread_duration:.2f}s")
 
 
-    def _execute_single_case(self, test_case: Dict, case_index: int) -> None:
+    def _execute_single_case(self,file_path, sheet_name, test_case: Dict, case_index: int) -> None:
         """
         执行单个测试用例
-        新增：引入 AI 断言, 异步执行，以避免其耗时操作阻塞其他断言步骤，同时确保所有断言结果（包括普通断言和 AI 断言）收集完成后统一调用
-        
         """
         logger.info(f"开始执行测试用例 {case_index}: {test_case['用例名称']}")
         
         try:
             
-            pre_test_steps = test_case['前置条件']   
+            pre_test_steps = test_case.get('前置条件', [])
             logger.debug(f"执行前置条件，共 {len(pre_test_steps)} 步")
             for step in pre_test_steps:
                 step = TransformUtils.process_step_key_value(step)
-                self.action.perform_action(step.key, step.value, page_name=self.system_name, menu_levels = {self.menu: self.submenu}, obscure_select = True)
-                
-            test_steps = test_case['测试步骤'] # test_steps 为空，不执行
+                self.action.perform_action(
+                    step.key, step.value,
+                    page_name=self.system_name,
+                    menu_levels={},
+                    obscure_select=True
+                )
+
+            # 测试步骤
+            test_steps = test_case.get('测试步骤', [])
             logger.debug(f"执行测试步骤，共 {len(test_steps)} 步")
             for step in test_steps:
                 step = TransformUtils.process_step_key_value(step)
-                self.action.perform_action(step.key, step.value, page_name=self.system_name, menu_levels = {self.menu: self.submenu}, obscure_select = True)
-            
-            assertion_steps = test_case['断言']  # assertion_steps 为空，不执行 
+                self.action.perform_action(
+                    step.key, step.value,
+                    page_name=self.system_name,
+                    menu_levels={},
+                    obscure_select=True
+                )
+
+            assertion_steps = test_case['断言']  
             logger.debug(f"执行断言步骤，共 {len(assertion_steps)} 步")
             assertion_results = []
-            # ai_tasks = []
+            
 
             for step in assertion_steps:
                 step = TransformUtils.process_step_key_value(step)
@@ -102,17 +129,23 @@ class TestCaseExecutor:
                     checker = AIAssert()
                     result = checker.ai_assert(step.value, table_json)
                     assertion_results.append(result)
-                else: # step.value 是预期值
-                    result = self.action.assert_have_value(step.key, step.value, page_name=self.system_name, menu_levels = {self.menu: self.submenu}, obscure_select = True)
+                else: 
+                    
+                    result = self.action.assert_have_value(step.key, step.value, page_name=self.system_name, menu_levels = {}, obscure_select = True)
                     assertion_results.append(result)
-                        
-            self.excel_paser.update_excel_result(test_case['用例名称'], assertion_results)
+                    
+            self.excel_parser.update_excel_result(file_path, sheet_name,test_case['用例名称'], assertion_results)
 
         except Exception as e:
             logger.error(f"执行测试用例{case_index}: {test_case['用例名称']}失败: {e}")
-            self.excel_paser.update_excel_result(test_case['用例名称'], [f"执行测试用例{case_index}: {test_case['用例名称']}失败: {e}"])
+            self.excel_parser.update_excel_result(file_path, sheet_name,test_case['用例名称'], [f"执行测试用例{case_index}: {test_case['用例名称']}失败: {e}"])
             return False
 
-        finally:
-            self.excel_paser.beautify_excel_file()
-            # pass
+
+    def get_thread_duration(self) -> float:
+        """返回线程总执行时间（秒）"""
+        return time.time() - self.thread_start_time if self.thread_start_time else 0.0
+
+    def get_results(self) -> List[Dict]:
+        """返回测试用例执行结果"""
+        return self.results

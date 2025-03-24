@@ -83,6 +83,7 @@ class Config:
     def get_password(self):
         password = self.config.get("密码", "")
         return  password
+    
 
     # 获取并发数
     def get_concurrency(self):
@@ -98,6 +99,10 @@ class Config:
     def get_test_type(self):
         test_type = self.config.get("测试用例执行", {}).get("测试类型", "")
         return test_type
+
+    def get_test_excel(self):
+        test_excels = self.config.get("测试用例执行", {}).get("测试文件", "")
+        return  test_excels
 
 
 if __name__ == "__main__":
