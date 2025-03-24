@@ -60,14 +60,17 @@ class DOMCleaner:
         self.soup = BeautifulSoup(html_content, 'html.parser')
         # 查找所有表格
         tables = self.soup.select('.el-table,.ant-table',)
+
         if not tables:
             return json.dumps({"error": "未找到表格"}, ensure_ascii=False)
+        else:
+            table = tables[len(tables)-1]
 
         # 初始化结果
         cleaned_tables = []
 
         # 处理每个表格
-        for table in tables:
+        if table:
             # 提取表头
             headers = []
             header_row = table.find('thead')
@@ -83,14 +86,13 @@ class DOMCleaner:
             tbody = table.find('tbody')
             if tbody:
                 for tr in tbody.find_all('tr'):
-                    for tr in tbody.find_all('tr'):
-                        # 检查是否为隐藏行
-                        if tr.get('aria-hidden') == 'true':  # 剔除 aria-hidden="true"
-                            continue
-                        if 'display: none' in tr.get('style', ''):  # 剔除 style="display: none"
-                            continue
-                        if 'hidden' in tr.get('class', []):  # 剔除 class 中包含 "hidden" 的行
-                            continue
+                    # 检查是否为隐藏行
+                    if tr.get('aria-hidden') == 'true':  # 剔除 aria-hidden="true"
+                        continue
+                    if 'display: none' in tr.get('style', ''):  # 剔除 style="display: none"
+                        continue
+                    if 'hidden' in tr.get('class', []):  # 剔除 class 中包含 "hidden" 的行
+                        continue
                     row = []
                     for td in tr.find_all('td'):
                         cell_content = td.find(class_='cell')
