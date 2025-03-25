@@ -68,17 +68,17 @@ class Action:
             # logger.error(f"确保元素 '{text}' 可操作失败: {e}")
             raise ValueError(f"确保元素 '{text}' 可操作失败: {e}")
         
-    def assert_text_exist(self, text: str, value: Any = None, obscure_select = False):
+    def assert_text_exist(self, text: str, value: Any = None, page_name: str = None, file_path: str = None, sheet_name: str = None, test_name: str = None, obscure_select = False):
         try:
             action_type,subtype, locator, status = self.analyzer.get_action_info(text, obscure_select = obscure_select)
             assert locator , f"{text}存在"
             result = {
                 "status": "success",
-                "message": "{text}存在"
+                "message": f"{text}存在"
             }
             return result
         except AssertionError as e:
-            # Handle assertion error when the values do not match
+            self.take_screenshot(page_name, file_path, sheet_name, test_name, full_page = True)
             result = {
                 "status": "failure",
                 "message": f"Assertion failed for element with text '{text}': {str(e)}"
@@ -92,7 +92,7 @@ class Action:
             }
             return result
 
-    def assert_have_value(self, text: str, value: Any = None, page_name: str = None, menu_levels: list = None, obscure_select = False):
+    def assert_have_value(self, text: str, value: Any = None, page_name: str = None, file_path: str = None, sheet_name: str = None, test_name: str = None, obscure_select = False):
         try:
             pattern = r"([\w\u4e00-\u9fa5-]+)\[([^\]]*)\](?:\[([^\]]*)\])?"
             if match := re.match(pattern, text):
@@ -127,7 +127,7 @@ class Action:
             return result
             
         except AssertionError as e:
-            # Handle assertion error when the values do not match
+            self.take_screenshot(page_name, file_path, sheet_name, test_name, full_page = True)
             result = {
                 "status": "failure",
                 "message": f"断言失败 for '{text}': {str(e)}"
