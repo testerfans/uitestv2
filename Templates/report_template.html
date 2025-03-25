@@ -33,6 +33,34 @@
         th:nth-child(6), td:nth-child(6) { width: 20%; } /* 失败原因 */
         th:nth-child(7), td:nth-child(7) { width: 10%; } /* 附件 */
         th:nth-child(8), td:nth-child(8) { width: 10%; } /* 截图 */
+
+        /* 默认状态，缩略图大小 */
+        .thumbnail {
+            max-width: 50px;
+            cursor: pointer;
+        }
+        /* 点击后放大图片，占据一半屏幕 */
+        .full-screen {
+            position: fixed;
+            top: 30%;
+            left: 30%;
+            transform: translate(-50%, -50%);
+            max-width: 80%;
+            max-height: 50%;
+            z-index: 1000;
+        }
+        /* 全屏图片的背景遮罩 */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+
     </style>
 </head>
 <body>
@@ -63,9 +91,44 @@
             <td>{{ result.duration }}</td>
             <td>{{ result.error or '-' }}</td>
             <td><a href="{{ result.trace }}">Trace</a></td>
-            <td><a href="{{ result.screenshot }}">Screenshot</a></td>
+            <td>
+                <a href="file:///{{ result.screenshot }}" id="open-image">
+                    <img src="file:///{{ result.screenshot }}" alt="Screenshot" class="thumbnail" id="thumbnail">
+                </a>
+            </td>
         </tr>
         {% endfor %}
     </table>
+    <!-- 背景遮罩 -->
+    <div id="overlay" class="overlay"></div>
+    <script>
+        // 获取缩略图元素、遮罩层和图片
+        const thumbnail = document.getElementById('thumbnail');
+        const overlay = document.getElementById('overlay');
+
+        // 点击缩略图时放大
+        thumbnail.addEventListener('click', function(event) {
+            event.preventDefault();  // 防止点击链接打开文件
+
+            // 创建一个新元素显示放大图像
+            const fullScreenImage = document.createElement('img');
+            fullScreenImage.src = thumbnail.src;  // 使用相同的图片源
+            fullScreenImage.classList.add('full-screen');
+            fullScreenImage.id = 'fullScreenImage';
+            
+            // 添加图片和遮罩层
+            document.body.appendChild(fullScreenImage);
+            overlay.style.display = 'block';  // 显示遮罩层
+        });
+
+        // 点击遮罩层时缩小并关闭
+        overlay.addEventListener('click', function() {
+            const fullScreenImage = document.getElementById('fullScreenImage');
+            if (fullScreenImage) {
+                fullScreenImage.remove();  // 删除全屏图像
+            }
+            overlay.style.display = 'none';  // 隐藏遮罩层
+        });
+    </script>
 </body>
 </html>

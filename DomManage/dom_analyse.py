@@ -107,7 +107,7 @@ class DOMElementAnalyzer:
             return wrapper
         return decorator
     
-    def find_table_element(self,header_text: str, row_num: int):
+    def find_table_element(self,header_text: str, row_num: int, name=None):
         element = self._find_element_by_text(header_text)
         if not element:
             # logger.error(f"未找到表头 '{header_text}'")
@@ -116,14 +116,25 @@ class DOMElementAnalyzer:
         if column_index is None:
             # logger.error(f"表头 '{header_text}' 缺少 columnIndex")
             raise ValueError(f"表头 '{header_text}' 缺少 columnIndex")
-        matching_elements = [
+        if name:
+             matching_elements = [
             elem for elem in self.elements
             if elem.get('type') == '数据项' and
             # elem.get('context', {}).get('tableId') == element.get('context', {}).get('tableId') and 表头和数据项不是属于一个表格的
             elem.get('context', {}).get('columnIndex') == column_index and
             elem.get('context', {}).get('rowIndex') == row_num and
+            elem.get('text', {}) == name and
             elem.get('state', {}).get('isVisible', False)
-        ]
+            ]
+        else:
+            matching_elements = [
+                elem for elem in self.elements
+                if elem.get('type') == '数据项' and
+                # elem.get('context', {}).get('tableId') == element.get('context', {}).get('tableId') and 表头和数据项不是属于一个表格的
+                elem.get('context', {}).get('columnIndex') == column_index and
+                elem.get('context', {}).get('rowIndex') == row_num and
+                elem.get('state', {}).get('isVisible', False)
+            ]
         if not matching_elements:
             # logger.error(f"断言失败: 未找到行 {row_num} 列 '{header_text}' 的可见数据项")
             raise ValueError(f"未找到行 {row_num} 列 '{header_text}' 的可见数据项")

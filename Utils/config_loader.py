@@ -100,6 +100,9 @@ class Config:
         test_excels = self.config.get("测试用例执行", {}).get("测试文件", "")
         return  test_excels
 
+    def get_retry_count(self):
+        retry_count = self.config.get("测试用例执行", {}).get("重试次数", "")
+        return retry_count
 
 class LLMConfig:
 

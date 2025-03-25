@@ -100,7 +100,6 @@ class TestAutomation:
             total_duration = time.time() - self.total_start_time
             logger.info(f"所有测试用例执行完成，总计 {len(self.total_results)} 个用例，总耗时: {total_duration:.2f}s")
             
-            self.excel_parser.beautify_multiple_excel_files(output_directory=os.path.join("Test", "TestData", self.excel_parser.system_name))
             # 生成总报告
             GenerateReport(self.excel_parser.system_name, self.total_results).generate_html_report(
                 datetime.fromtimestamp(self.total_start_time),

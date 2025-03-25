@@ -141,6 +141,7 @@
         try {
             element.setAttribute('data-test-id', dataTestId);
             if (shouldHighlight) {
+                element.style.opacity = '1';  // 新增：确保它不透明
                 element.style.outline = `2px solid ${COLOR_POOL[index % COLOR_POOL.length]}`;
                 // element.style.display = 'block'; // 确保显示
                 element.style.minHeight = '1px'; // 防止塌陷
@@ -256,7 +257,7 @@
                 if (attributes['type'] !== 'search' && attributes['type'] !== 'file' && !td ) return '输入框';
                 break;
             case 'textarea':
-                return '输入框';
+                return 'textarea';
             case 'button':
                 const prevSibling = element.previousElementSibling;
                 if (prevSibling && 
@@ -271,7 +272,10 @@
                 if (classList.includes('toggle-icon')) return 'toggle';
                 if (element.closest('td')) {
                     const columnIndex = Array.from(element.closest('tr.ant-table-row').children).indexOf(element.closest('td'));
-                    tableContext.columnIndices[tableContext.currentTableId] = columnIndex + 1;
+                    const aindex = Array.from(element.closest('td').children).indexOf(element);
+                        if (aindex===0){
+                            tableContext.columnIndices[tableContext.currentTableId] = columnIndex + 1;
+                        } // 新增： 同一单元格内多链接的支持
                     return '数据项-链接';
                 }
                 if (element.parentElement?.tagName.toLowerCase() !== 'li' && !attributes['disabled']  && attributes['target']==="_blank"  && attributes['href']) return 'popup'; 
@@ -307,10 +311,12 @@
     // === Text Determination ===
     function determineElementText(element, type, attributes, textContent) {
         /** Determines the appropriate text for an element based on its type */
-        if (['日期控件', '输入框'].includes(type)) {
+        if (['日期控件', '输入框','textarea'].includes(type)) {
             const formItem = element.closest('.ant-form-item');
             const label = formItem?.querySelector('.ant-form-item-label label');
-            return label ? `${getOwnText(label)}-${attributes['placeholder'] || ''}`.trim() : attributes['placeholder'] || null;
+            const labelText = getOwnText(label);
+            const labelname = labelText === '备注（选填）' ? '备注' : labelText; // 新增备注（选填）等文本处理
+            return label ? `${labelname}-${attributes['placeholder'] || ''}`.trim() : attributes['placeholder'] || null;
         }
         if (type === '下拉框') {
             const formItem = element.closest('.ant-form-item');

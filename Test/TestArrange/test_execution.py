@@ -33,6 +33,7 @@ class TestCaseExecutor:
 
         self.config = Config()  # 加载配置文件
         self.system_name = self.config.get_system_name() 
+        self.retry_count = self.config.get_retry_count() or 2
 
         self.results: List[Dict] = []  # 存储每个测试用例的结果
         self.thread_start_time = 0.0   # 线程开始时间
@@ -62,7 +63,7 @@ class TestCaseExecutor:
             error_msg = ""
             path = f"{os.path.basename(file_path)}_{sheet_name}_{case_name}"
             trace_file = f"Records/{self.system_name}/{path}.zip"
-            screenshot_file = f"Screenshot/{self.system_name}/{path}.png"
+            screenshot_file = os.path.abspath(f"Screenshot/{self.system_name}/{path}.png")
 
             try:
                 self.context.start_chunk_recording()
@@ -75,6 +76,10 @@ class TestCaseExecutor:
                 self.action.clean_up(self.system_name) # 还是要加上后置处理
                 self.context.stop_chunk_recording(f'Records/{self.system_name}', f"{path}")
                 duration = time.time() - start_case_time
+                # 检查截图文件是否存在
+                screenshot_exists = os.path.exists(screenshot_file)
+                screenshot_path = screenshot_file.replace("\\", "/") if screenshot_exists else None
+
                 self.results.append({
                     "index": idx,
                     "sheet": sheet_name,
@@ -84,7 +89,7 @@ class TestCaseExecutor:
                     "duration": f"{duration:.2f}s",
                     "error": error_msg,
                     "trace": trace_file,
-                    'screenshot': screenshot_file
+                    'screenshot': screenshot_path
                 })
 
         thread_duration = time.time() - self.thread_start_time
@@ -96,61 +101,71 @@ class TestCaseExecutor:
         执行单个测试用例
         """
         logger.info(f"开始执行测试用例 {case_index}: {test_case['用例名称']}")
+        max_attempts = self.retry_count + 1  # 包括初次尝试，总尝试次数 = 重试次数 + 1
+        attempt = 1
         
-        try:
-            
-            pre_test_steps = test_case.get('前置条件', [])
-            logger.debug(f"执行前置条件，共 {len(pre_test_steps)} 步")
-            for step in pre_test_steps:
-                step = TransformUtils.process_step_key_value(step)
-                self.action.perform_action(
-                    step.key, step.value,
-                    page_name=self.system_name,
-                    menu_levels={},
-                    obscure_select=True
-                )
+        while attempt <= max_attempts:
+            try:
+                
+                pre_test_steps = test_case.get('前置条件', [])
+                logger.debug(f"执行前置条件，共 {len(pre_test_steps)} 步")
+                for step in pre_test_steps:
+                    step = TransformUtils.process_step_key_value(step)
+                    self.action.perform_action(
+                        step.key, step.value,
+                        page_name=self.system_name,
+                        menu_levels={},
+                        obscure_select=True
+                    )
 
-            # 测试步骤
-            test_steps = test_case.get('测试步骤', [])
-            logger.debug(f"执行测试步骤，共 {len(test_steps)} 步")
-            for step in test_steps:
-                step = TransformUtils.process_step_key_value(step)
-                self.action.perform_action(
-                    step.key, step.value,
-                    page_name=self.system_name,
-                    menu_levels={},
-                    obscure_select=True
-                )
+                # 测试步骤
+                test_steps = test_case.get('测试步骤', [])
+                logger.debug(f"执行测试步骤，共 {len(test_steps)} 步")
+                for step in test_steps:
+                    step = TransformUtils.process_step_key_value(step)
+                    self.action.perform_action(
+                        step.key, step.value,
+                        page_name=self.system_name,
+                        menu_levels={},
+                        obscure_select=True
+                    )
 
-            assertion_steps = test_case['断言']  
-            logger.debug(f"执行断言步骤，共 {len(assertion_steps)} 步")
-            assertion_results = []
-            
+                assertion_steps = test_case['断言']  
+                logger.debug(f"执行断言步骤，共 {len(assertion_steps)} 步")
+                assertion_results = []
+                
 
-            for step in assertion_steps:
-                step = TransformUtils.process_step_key_value(step)
-                if step.key == 'AI': 
-                    sample_content = self.action.analyzer.page.get_content()
-                    table_cleaner = DOMCleaner()
-                    table_json =  table_cleaner.table_cleaner(sample_content) 
-                    checker = AIAssert()
-                    result = checker.ai_assert(step.value, table_json)
-                    assertion_results.append(result)
-                else: 
-                    if step.value == '':
-                        result = self.action.assert_text_exist(step.key, step.value, obscure_select = True)
+                for step in assertion_steps:
+                    step = TransformUtils.process_step_key_value(step)
+                    if step.key == 'AI': 
+                        sample_content = self.action.analyzer.page.get_content()
+                        table_cleaner = DOMCleaner()
+                        table_json =  table_cleaner.table_cleaner(sample_content) 
+                        checker = AIAssert()
+                        result = checker.ai_assert(step.value, table_json)
                         assertion_results.append(result)
-                    else:
-                        result = self.action.assert_have_value(step.key, step.value, page_name=self.system_name, menu_levels = {}, obscure_select = True)
-                        assertion_results.append(result)
+                    else: 
+                        if step.value == '':
+                            result = self.action.assert_text_exist(step.key, step.value, obscure_select = True)
+                            assertion_results.append(result)
+                        else:
+                            result = self.action.assert_have_value(step.key, step.value, page_name=self.system_name, menu_levels = {}, obscure_select = True)
+                            assertion_results.append(result)
                     
-            self.excel_parser.update_excel_result(file_path, sheet_name,test_case['用例名称'], assertion_results)
+                # 如果所有步骤成功，退出重试循环
+                break
 
-        except Exception as e:
-            self.action.take_screenshot(self.system_name, file_path, sheet_name,test_case['用例名称'], full_page = True)
-            logger.error(f"执行测试用例{case_index}: {test_case['用例名称']}失败: {e}")
-            self.excel_parser.update_excel_result(file_path, sheet_name,test_case['用例名称'], [f"执行测试用例{case_index}: {test_case['用例名称']}失败: {e}"])
-            raise ValueError(f"执行测试用例{case_index}: {test_case['用例名称']}失败: {e}")
+            except Exception as e:
+                if attempt == max_attempts:
+                    self.action.take_screenshot(self.system_name, file_path, sheet_name,test_case['用例名称'], full_page = True)
+                    logger.error(f"执行测试用例{case_index}: {test_case['用例名称']}失败: {e}")
+                    raise ValueError(f"执行测试用例{case_index}: {test_case['用例名称']}失败: {e}")
+                else:
+                    # 重试前记录日志并清理状态
+                    logger.warning(f"测试用例 {case_index}: {test_case['用例名称']} 第 {attempt} 次尝试失败: {e}")
+                    self.action.clean_up(self.system_name)  # 清理当前状态
+                    attempt += 1
+                    time.sleep(1)  # 可选：等待 1 秒后重试，避免频繁重试
 
 
     def get_thread_duration(self) -> float:

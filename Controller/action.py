@@ -37,7 +37,8 @@ class Action:
             '下一页': self.click,
             'toggle': self.click,
             '关闭按钮': self.click,
-            '数据项-链接': self.click_table_element
+            '数据项-链接': self.click_table_element,
+            'textarea': self.input_text
         }
 
 
@@ -93,7 +94,7 @@ class Action:
 
     def assert_have_value(self, text: str, value: Any = None, page_name: str = None, menu_levels: list = None, obscure_select = False):
         try:
-            pattern = r"([\w\u4e00-\u9fa5-]+)(\[[^\]]*\])*(\[[^\]]*\])?"
+            pattern = r"([\w\u4e00-\u9fa5-]+)\[([^\]]*)\](?:\[([^\]]*)\])?"
             if re.match(pattern, text):
                 matches = re.findall(pattern, text)
                 for match in matches:
@@ -102,7 +103,8 @@ class Action:
 
                 column_name = prefix.strip()
                 row_num = bracket_values[0].strip()
-                action_type,subtype,locator,text = self.analyzer.find_table_element(column_name,int(row_num))
+                name = bracket_values[1].strip() if len(bracket_values) > 1 else None
+                action_type,subtype,locator,text = self.analyzer.find_table_element(column_name,int(row_num), name=name)
             else:
                 action_type,subtype, locator, status = self.analyzer.get_action_info(text, obscure_select = obscure_select)
             
@@ -140,13 +142,14 @@ class Action:
         新增： 支持 表格内 链接，输入框 文本直接查询或者输入
         """
         action_type = None
-        column_pattern = r"([\w\u4e00-\u9fa5-]+)\[([^\]]*)\](?:\[[^\]]*\])?"
+        column_pattern = r"([\w\u4e00-\u9fa5-]+)\[([^\]]*)\](?:\[([^\]]*)\])?"
         # column_pattern = r"^([\u4e00-\u9fa5a-zA-Z0-9\-]+)\[(\d+)\]$"
         try:
             if match := re.match(column_pattern, text):
-                column_name = match.group(1)  # 中文/英文部分
-                row_num = match.group(2)  # 数
-                action_type,subtype,locator,text = self.analyzer.find_table_element(column_name,int(row_num))
+                column_name = match.group(1).strip()  # 中文/英文部分
+                row_num = match.group(2).strip()  # 数
+                name = match.group(3).strip() if len(match.groups()) >= 3 and match.group(3) else None 
+                action_type,subtype,locator,text = self.analyzer.find_table_element(column_name,int(row_num),name=name)
             else:
                 action_type,subtype, locator, status = self.analyzer.get_action_info(text, obscure_select=obscure_select)
             if action_type == '数据项' and subtype[0] =='链接' :
@@ -172,7 +175,7 @@ class Action:
             elif handler == self.upload:
                 handler(text, value, page_name=page_name, menu_levels=menu_levels)
             elif handler == self.click_table_element:
-                handler(column_name, row_num, page_name=page_name, menu_levels=menu_levels)
+                handler(locator,text, page_name=page_name, menu_levels=menu_levels)
             else:
                 handler(text, locator, page_name=page_name, menu_levels=menu_levels)
             return self
@@ -181,9 +184,9 @@ class Action:
             raise ValueError(f"执行操作 '{action_type}' 失败 (text: '{text}', value: {value}): {e}")
 
     @DOMElementAnalyzer.extract_elements_decorator()
-    def click_table_element(self, column_name, row_num, page_name: str = None, menu_levels: list = None):
+    def click_table_element(self, locator,text, page_name: str = None, menu_levels: list = None):
         try:
-            action_type,subtype,locator,text = self.analyzer.find_table_element(column_name,int(row_num))
+            # action_type,subtype,locator,text = self.analyzer.find_table_element(column_name,int(row_num))
             self.page_manager.click_element(locator)
             logger.info(f"成功点击元素 (text: '{text}')")
         except Exception as e:
@@ -226,7 +229,11 @@ class Action:
                     # action_type, locator, states = self.analyzer.get_action_info(text)
                     return 
             self.page_manager.clear_text(locator)
-            self.page_manager.type_text(locator, value, is_confirm=(text != '请输入密码'))
+            if text == '请输入密码' or action_type == 'textarea':
+                is_confirm = False
+            else:
+                is_confirm = True
+            self.page_manager.type_text(locator, value, is_confirm=is_confirm)
             logger.info(f"成功将值 '{value}' 输入到文本为 '{text}' 的元素中")
         except Exception as e:
             logger.error(f"输入文本 '{text}' 失败: {e}")

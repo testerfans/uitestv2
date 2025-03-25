@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trace Viewer</title>
+</head>
+<body>
+    <h1>上传 Trace 文件并查看</h1>
+
+    <!-- 文件上传控件 -->
+    <input type="file" id="fileInput" accept=".zip">
+    <button id="uploadButton" style="display:none;">上传并查看 Trace</button>
+
+    <div id="message" style="margin-top: 20px;"></div>
+
+    <script>
+        // 获取文件输入和按钮元素
+        const fileInput = document.getElementById("fileInput");
+        const uploadButton = document.getElementById("uploadButton");
+        const messageDiv = document.getElementById("message");
+
+        // 当用户选择文件后
+        fileInput.addEventListener("change", function(event) {
+            const file = event.target.files[0];  // 获取上传的文件
+
+            if (file) {
+                // 显示上传按钮
+                uploadButton.style.display = "inline-block";
+                messageDiv.innerText = "文件已选择: " + file.name;
+
+                // 创建 Blob 对象
+                const traceBlob = new Blob([file], { type: 'application/zip' });
+                
+                // 创建 Object URL
+                const traceUrl = URL.createObjectURL(traceBlob);
+
+                // 设置按钮点击事件，打开 Playwright Trace Viewer
+                uploadButton.addEventListener("click", function() {
+                    const traceViewerUrl = `https://trace.playwright.dev/?trace=${traceUrl}`;
+                    window.open(traceViewerUrl, "_blank"); // 打开 Trace 查看器
+                });
+            }
+        });
+    </script>
+</body>
+</html>
