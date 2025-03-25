@@ -1,13 +1,20 @@
-from  llm_client import DeepSeekClient
-from config_loader import ConfigLoader as Config
+from  llm_client import Client
+from config_loader import LLMConfig
 from DomManage.dom_cleaner import DOMCleaner
 import json
 # AIChecker 类使用抽象的 LLMClient
 class AIChecker:
     def __init__(self):
-
-        self.llm_client = DeepSeekClient(Config.BASE_URL, Config.OPEN_API_KEY, Config.MODEL, Config.TIMEOUT,Config.MAX_TOKENS)
+        self.llm_config = LLMConfig()
+        self.base_url = self.llm_config.get_base_url()
+        self.model = self.llm_config.get_model()
+        self.api_key = self.llm_config.get_api_key()
+        self.timeout = self.llm_config.get_timeout()
+        self.max_tokens = self.llm_config.get_max_tokens()
+        self.model_type = self.llm_config.get_model_type()
+        self.llm_client = Client(self.base_url, self.api_key, self.model, self.timeout, self.max_tokens)
         self.cleaner = DOMCleaner()
+
     def build_prompt(self, page_name, cleaned_dom):
         """构建与 AI 交互的提示词"""
         system_prompt = """
@@ -60,6 +67,12 @@ class AIChecker:
              - 轻微的一致性调整（例如，建议统一使用"用户"而不是"使用者"）。
              - 标点符号错误（例如，在中文文本中使用半角"."而不是全角"。"，关键位置缺少标点符号）。
         """
+        system_prompt += """
+        - 额外要求：
+          1. 只需要根据提示内容返回JSON结构数据
+          2. 不需要返回额外的解释信息。
+          3. 如果一定需要解释信息，可在返回结果中增加"more_info":"更多信息"
+        """
 
         user_prompt = json.dumps({"page_name": page_name, "cleaned_dom": cleaned_dom})
         return system_prompt,user_prompt
@@ -77,5 +90,5 @@ class AIChecker:
 if __name__ == "__main__":
     # 示例 HTML 内容
     checker = AIChecker()
-    result = checker.check_content("test_page", "<html><body>Hello, World!</body></html>")
+    result = checker.check_content("test_page", "<html><body>Hello, World!你是一个大傻逼。我是一位工程室，我要建造一栋大楼</body></html>")
     print(result)

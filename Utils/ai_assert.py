@@ -1,5 +1,5 @@
-from Utils.llm_client import DeepSeekClient
-from Utils.config_loader import ConfigLoader as Config
+from Utils.llm_client import Client
+from Utils.config_loader import LLMConfig,ConfigLoader as Config
 from DomManage.dom_cleaner import DOMCleaner
 import json
 
@@ -7,9 +7,23 @@ import json
 # AIAssert 类使用抽象的 LLMClient
 class AIAssert:
     def __init__(self):
-        self.llm_client = DeepSeekClient(Config.BASE_URL, Config.OPEN_API_KEY, Config.MODEL, Config.TIMEOUT, Config.MAX_TOKENS)
+        self.llm_config = LLMConfig()
+        self.base_url = self.llm_config.get_base_url()
+        self.model = self.llm_config.get_model()
+        self.api_key = self.llm_config.get_api_key()
+        self.timeout = self.llm_config.get_timeout()
+        self.max_tokens = self.llm_config.get_max_tokens()
+        self.model_type = self.llm_config.get_model_type()
         # 获取 config.AssertInfo，决定是否提取断言数据
         self.get_assert_info = Config.ASSERT_DETAIL # 默认 False，如果未定义
+        self.llm_client = Client(self.base_url, self.api_key, self.model, self.timeout, self.max_tokens)
+
+        # if self.model_type.lower() == "deepseek":
+        #     self.llm_client = DeepSeekClient(self.base_url, self.api_key, self.model, self.timeout, self.max_tokens)
+        # elif self.model_type.lower() == "qwen":
+        #     self.llm_client = QwenClient(self.base_url, self.api_key, self.model, self.timeout, self.max_tokens)
+        # else:
+        #     raise ValueError("Invalid model type")
 
     def build_assert_prompt(self, user_promot, content):
         """构建用于断言的提示词"""
@@ -18,18 +32,18 @@ class AIAssert:
         你是一个智能断言工具，任务是通过用户提供的断言指令（user_promot）和内容（content）判断是否符合要求。
         - 输入：
           - "user_promot"：用户提供的断言指令，描述了对内容的具体要求。
-          - "content"：需要检查的内容，可以是 HTML DOM 元素、文本、表格数据等任意格式。
+          - "content"：需要检查的内容，可以是 HTML DOM 元素、文本、表格数据、JSON等任意格式。
         - 输出：
           - 返回一个 JSON 对象，包含以下字段：
             - "result"：布尔值，True 表示内容符合要求，False 表示不符合要求。
-            - "details"：具体信息，格式根据内容类型和是否提取数据有所不同。
+            - "message"：断言判定结果总结性说明。
+            - "details"：断言数据详情，在未额外要求情况下只需要返回空列表[]，当额外要求情况下才返回详情数据。
         - 规则：
           1. 根据用户提供的 user_promot，严格判断内容是否满足要求。
           2. 如果内容是 HTML DOM 元素，解析其中的静态文本或结构进行判断。
           3. 如果需要日期判断，灵活解析日期格式（例如 "2025.3.15"、"2025-03-15"、"March 15, 2025" 等），使用 Python 的 datetime 模块进行比较。
-          4. 如果发现不符合要求的数据，以 JSON 格式提取这些数据并在 "details" 中返回。
-          5. 不要修改传入的 content 内容。
-          6. 如果无法解析内容或指令，返回 "result": False 和相应的错误说明。
+          4. 不要修改传入的 content 内容。
+          5. 如果无法解析内容或指令，返回 "result": False 和相应的"message":错误说明，以及"details":[]。
         """
 
         # 如果 AssertInfo 为 True，添加提取数据的逻辑
@@ -38,21 +52,21 @@ class AIAssert:
             - 额外要求：
               1. 除了判断是否符合要求外，还要提取断言的数据。
               2. 如果内容是表格，返回格式为：
-                 {"result": True 或 False, "details": {"第N行": [{"列名": "value"}, {"列名": "value"}, ...]}}
+                 {"result": true 或 false, "message":"断言说明","details": {"第N行": [{"列头名称": "value"}, {"列头名称": "value"}, ...]}}
                  - 行号N从 1 开始计数，表示表格的第几行。
                  - 列号从 1 开始计数，表示表格的第几列。
                  - 如果所有行都符合要求，"details" 中仍需包含所有行的数据。
                  - 如果有不符合要求的行，"details" 中仅包含不符合要求的行数据。
               3. 如果内容不是表格，返回类似结构，例如：
-                 {"result": True 或 False, "details": {"第几段": [{"字段名": "value"}, ...]}}
+                 {"result": true 或 false, "message":"断言说明" "details": {"详细的断言数据"}}
                  - 根据内容的逻辑结构，合理组织字段名和值。
             """
-        else:
-            system_prompt += """
-            - 额外要求：
-              1. 如果不符合要求，仅在 "details" 中返回不符合要求的数据或原因。
-              2. 如果符合要求，"details" 返回空数组。
-            """
+        system_prompt += """
+        - 额外要求：
+          1. 只需要根据提示内容返回JSON结构数据
+          2. 不需要返回额外的解释信息。
+          3. 如果一定需要解释信息，可在返回结果中增加"more_info":"更多信息"
+        """
 
         user_prompt = json.dumps({"user_promot": user_promot, "content": content})
         return system_prompt, user_prompt
@@ -130,7 +144,7 @@ if __name__ == "__main__":
     table_cleaner = DOMCleaner()
     table_json =  table_cleaner.table_cleaner(sample_content)
     print(table_json)
-    user_promot = "列【风控人员】数据均为\"赵亮\"，列【通话方式】均为“去电”，列【拨打方式】均为“固话”，【通话起始时间】和【通话结束时间】均在2024-05-13这一天"
+    user_promot = "列【风控人员】数据均为 “赵亮”，列【通话方式】均为“去电”，列【拨打方式】均为“固话”，【通话起始时间】和【通话结束时间】均在2024-05-13这一天"
 
     # 创建 AIAssert 实例并执行断言
     checker = AIAssert()

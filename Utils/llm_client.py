@@ -27,7 +27,7 @@ class LLMClient(ABC):
 
 
 # DeepSeek 客户端实现（使用 OpenAI SDK） 目前已经实现
-class DeepSeekClient(LLMClient):
+class Client(LLMClient):
     def send_request(self, messages):
         # 初始化 DeepSeek 客户端
         client = OpenAI(api_key=self.api_key, base_url=self.base_url)
@@ -39,15 +39,37 @@ class DeepSeekClient(LLMClient):
                 stream=False,
                 timeout=self.timeout
             )
-            content = response.choices[0].message.content
-            # 去除 Markdown 代码块标记
-            if content.startswith('```json\n') and content.endswith('\n```'):
-                content = content[8:-4]  # 去掉开头的 ```json\n 和结尾的 \n```
-            # 将 JSON 字符串解析为 Python 字典
-            json_data = json.loads(content)
-            return json_data
+            content = response.choices[0].message.content.strip()  # 去除首尾空格
+
+            # 去除 Markdown 代码块标记（更健壮的处理）
+            if content.startswith("```json"):
+                content = content.lstrip("```json").rstrip("```").strip()
+
+            # print(f"Raw Content:\n{content}")  # 打印原始返回内容，方便调试
+
+            # 解析 JSON
+            try:
+                json_data = json.loads(content)
+                return json_data
+            except json.JSONDecodeError:
+                print("JSON 解析失败，尝试修正格式...")
+                fixed_content = content.replace("\n", "").strip()  # 尝试去掉换行
+                try:
+                    json_data = json.loads(fixed_content)
+                    return json_data
+                except json.JSONDecodeError:
+                    print("最终解析失败，返回 None")
+                    return None  # 返回 None 而不是抛出异常
+
         except Exception as e:
             raise Exception(f"DeepSeek API request failed: {str(e)}")
+
+# class QwenClient(LLMClient):
+#     def send_request(self, messages):
+#         client = OpenAI(api_key=self.api_key, base_url=self.base_url)
+
+
+
 
 
 
