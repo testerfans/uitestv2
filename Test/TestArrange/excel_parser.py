@@ -45,7 +45,7 @@ class ExcelTestCaseParser:
             "$": self._handle_dollar_reference,
         }
 
-        self.required_headers = ["用例名称", "优先级", "检查点", "页面", "测试变量", "前置条件", "测试步骤", "断言", "测试结果"]  # Excel必需表头
+        self.required_headers = ["用例名称", "优先级", "检查点", "页面", "测试变量", "前置条件", "测试步骤", "断言"]  # Excel必需表头
         self.total_test_cases: int = 0  # 已加载的测试用例总数
 
     def _check_and_replace_brackets(self, text: str, replace: bool = False, check_non_empty: bool = False) -> Tuple[bool, str]:

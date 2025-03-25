@@ -14,7 +14,6 @@ def main():
  
     test_automation = TestAutomation()  
     test_automation.run_automation()
-    
 
 if __name__ == "__main__":
     main()
