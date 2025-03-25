@@ -48,8 +48,12 @@ class BuiltInMethods:
         return random.randint(min, max)
 
     @staticmethod
-    def get_text(length=50):
-        return BuiltInMethods.fake.text(max_nb_chars=length)
+    def get_text(lang='zh_CN',length=50):
+        if lang == 'zh_CN':
+            random_text = ''.join(BuiltInMethods.fake.random_choices(elements="我是一条测试数据", length=length))
+        else:
+            random_text = ''.join(BuiltInMethods.fake.pystr(min_chars=length, max_chars=length))
+        return random_text
 
     @staticmethod
     def get_id():
@@ -198,7 +202,7 @@ class TestDataGenerator:
 if __name__ == "__main__":
     generator = TestDataGenerator()
     test_str = (
-        "Name: @name, Text1: @text(20), Text2: @text(length=30), "
+        "Name: @name, Text1: @text(20), Text2: @text(length=30), Text3: @text(lang=en,length=30)"
         "SSN: @ssn, Phone: @phone, IDCard: @idcard"
     )
     result = generator.parse(test_str)
