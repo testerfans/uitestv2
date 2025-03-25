@@ -137,9 +137,9 @@ class DOMElementAnalyzer:
             ]
         if not matching_elements:
             # logger.error(f"断言失败: 未找到行 {row_num} 列 '{header_text}' 的可见数据项")
-            raise ValueError(f"未找到行 {row_num} 列 '{header_text}' 的可见数据项")
+            raise ValueError(f"未找到属于 列： '{header_text}' ，行： {row_num}  的可见数据项")
         if len(matching_elements) > 1:
-            raise ValueError(f"找到多个匹配的数据项在行 {row_num} 列 '{header_text}'，使用第一个")
+            raise ValueError(f"找到多个匹配的数据项在 列： '{header_text}' ，行： {row_num}")
         
         action_type = "菜单" if "菜单" in matching_elements[0].get('type', '') else matching_elements[0].get('type', '')
         subtype = "菜单" if "菜单" in matching_elements[0].get('subtype', '') else matching_elements[0].get('subtype', '')
@@ -147,6 +147,35 @@ class DOMElementAnalyzer:
         text = matching_elements[0].get('text')
         
         return action_type,subtype,locator, text
+    
+
+    def find_table_elements_all(self, header_text: str) -> tuple:
+        element = self._find_element_by_text(header_text)
+        if not element:
+            logger.error(f"未找到表头 '{header_text}'")
+            raise ValueError(f"未找到表头 '{header_text}'")
+        column_index = element.get('context', {}).get('columnIndex')
+        if column_index is None:
+            logger.error(f"表头 '{header_text}' 缺少 columnIndex")
+            raise ValueError(f"表头 '{header_text}' 缺少 columnIndex")
+        # 查找所有匹配的可见数据项，不限制 row_num
+        matching_elements = [
+            elem for elem in self.elements
+            if elem.get('type') == '数据项' and
+            elem.get('context', {}).get('columnIndex') == column_index and
+            elem.get('state', {}).get('isVisible', False)
+        ]
+        if not matching_elements:
+            logger.error(f"未找到列 '{header_text}' 下的任何可见数据项")
+            raise ValueError(f"未找到列 '{header_text}' 下的任何可见数据项")
+        # 如果有多个元素，返回所有 locator 和 text
+        logger.debug(f"找到 {len(matching_elements)} 个匹配元素在列 '{header_text}'")
+        action_type = ''
+        subtype = ''
+        # 返回所有元素的 locator 和 text 列表
+        locators = [self._get_element_locator(elem) for elem in matching_elements]
+        texts = [elem.get('text') for elem in matching_elements]
+        return action_type, subtype, locators, texts
 
     def _find_element_by_similar_text(self, text: str, elem_type: Optional[str] = None) -> Optional[Dict]:
         try:

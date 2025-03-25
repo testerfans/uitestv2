@@ -25,28 +25,29 @@
             color: red; 
         }
         /* 固定每个列的宽度 */
-        th:nth-child(1), td:nth-child(1) { width: 5%; }  /* 序号 */
+        th:nth-child(1), td:nth-child(1) { width: 2%; }  /* 序号 */
         th:nth-child(2), td:nth-child(2) { width: 5%; } /* 用例名称 */
         th:nth-child(3), td:nth-child(3) { width: 10%; } /* 用例描述 */
         th:nth-child(4), td:nth-child(4) { width: 5%; } /* 状态 */
         th:nth-child(5), td:nth-child(5) { width: 5%; } /* 耗时 */
         th:nth-child(6), td:nth-child(6) { width: 20%; } /* 失败原因 */
-        th:nth-child(7), td:nth-child(7) { width: 10%; } /* 附件 */
-        th:nth-child(8), td:nth-child(8) { width: 10%; } /* 截图 */
+        th:nth-child(7), td:nth-child(7) { width: 20%; } /* 断言结果 */
+        th:nth-child(8), td:nth-child(8) { width: 5%; } /* 附件 */
+        th:nth-child(9), td:nth-child(9) { width: 10%; } /* 截图 */
 
         /* 默认状态，缩略图大小 */
         .thumbnail {
             max-width: 50px;
             cursor: pointer;
         }
-        /* 点击后放大图片，占据一半屏幕 */
+        /* 点击后放大图片，占据80% 屏幕 */
         .full-screen {
             position: fixed;
-            top: 30%;
-            left: 30%;
+            top: 50%;
+            left: 50%;
             transform: translate(-50%, -50%);
-            max-width: 80%;
-            max-height: 50%;
+            max-width: 90%;
+            max-height: 90%;
             z-index: 1000;
         }
         /* 全屏图片的背景遮罩 */
@@ -79,6 +80,7 @@
             <th>状态</th>
             <th>耗时 (秒)</th>
             <th>失败原因</th>
+            <th>断言结果</th>
             <th>附件</th>
             <th>截图</th>
         </tr>
@@ -90,6 +92,19 @@
             <td class="{{ result.status.lower() }}">{{ result.status }}</td>
             <td>{{ result.duration }}</td>
             <td>{{ result.error or '-' }}</td>
+            <td>
+                <ul>
+                    {% for assertion in result.assertion %}
+                        {% if assertion.status == "success" %}
+                            <li style="color: green;">✅ {{ assertion.message }}</li>
+                        {% elif assertion.status == "failure" %}
+                            <li style="color: orange;">⚠️ {{ assertion.message }}</li>
+                        {% elif assertion.status == "error" %}
+                            <li style="color: red;">❌ {{ assertion.message }}</li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+            </td>
             <td><a href="{{ result.trace }}">Trace</a></td>
             <td>
                 <a href="file:///{{ result.screenshot }}" id="open-image">

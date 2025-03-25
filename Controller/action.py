@@ -95,29 +95,34 @@ class Action:
     def assert_have_value(self, text: str, value: Any = None, page_name: str = None, menu_levels: list = None, obscure_select = False):
         try:
             pattern = r"([\w\u4e00-\u9fa5-]+)\[([^\]]*)\](?:\[([^\]]*)\])?"
-            if re.match(pattern, text):
-                matches = re.findall(pattern, text)
-                for match in matches:
-                    prefix = match[0]  # The prefix before the brackets (e.g., "待退物料序列号")
-                    bracket_values = [re.sub(r'\[|\]', '', s) for s in match[1:] if s] # Clean the bracketed values
+            if match := re.match(pattern, text):
+                column_name = match.group(1).strip()  # 表头名称
+                row_num_str = match.group(2).strip()  # 行号或通配符
+                name = match.group(3).strip() if match.group(3) else None  # 子项名称
 
-                column_name = prefix.strip()
-                row_num = bracket_values[0].strip()
-                name = bracket_values[1].strip() if len(bracket_values) > 1 else None
-                action_type,subtype,locator,text = self.analyzer.find_table_element(column_name,int(row_num), name=name)
+                if row_num_str.isdigit():
+                    row_num = int(row_num_str)
+                    action_type, subtype, locator, element_text = self.analyzer.find_table_element(column_name, row_num, name=name)
+                elif row_num_str == "*":
+                    action_type, subtype, locator, element_text = self.analyzer.find_table_elements_all(column_name)
+                    for idx, elem_val in enumerate(element_text):
+                        assert elem_val == value, f"第 {idx+1} 个元素期望值 '{value}' 但实际为 '{elem_val}'"
+                    result = {
+                        "status": "success",
+                        "message": f"列 '{column_name}' 下所有元素值均匹配预期: '{value}'"
+                    }
+                    return result
             else:
                 action_type,subtype, locator, status = self.analyzer.get_action_info(text, obscure_select = obscure_select)
-            
-            # Get the value from the element's locator
-            element_value = self.page_manager.get_value(locator)
+
             
             # Assert that the value matches the expected value
-            assert element_value == value, f"Expected value '{value}' but got '{element_value}'"
+            assert element_text == value, f"Expected value '{value}' but got '{element_text}'"
 
             # Return result for successful match
             result = {
                 "status": "success",
-                "message": f"Element with text '{text}' has the expected value: '{element_value}'"
+                "message": f"'{text}' 下有预期值: '{element_text}'"
             }
             return result
             
@@ -125,14 +130,14 @@ class Action:
             # Handle assertion error when the values do not match
             result = {
                 "status": "failure",
-                "message": f"Assertion failed for element with text '{text}': {str(e)}"
+                "message": f"断言失败 for '{text}': {str(e)}"
             }
             return result
         except Exception as e:
             # Handle any other exceptions that might occur
             result = {
                 "status": "error",
-                "message": f"An error occurred while checking value for element with text '{text}': {str(e)}"
+                "message": f"检查 '{text}' 的值时出错: {str(e)}"
             }
             return result
 

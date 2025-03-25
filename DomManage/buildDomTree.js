@@ -271,9 +271,12 @@
             case 'a':
                 if (classList.includes('toggle-icon')) return 'toggle';
                 if (element.closest('td')) {
+                    const td = element.closest('td');
                     const columnIndex = Array.from(element.closest('tr.ant-table-row').children).indexOf(element.closest('td'));
-                    const aindex = Array.from(element.closest('td').children).indexOf(element);
-                        if (aindex===0){
+                    // 找到 <td> 内的第一个 <a> 元素
+                    const firstA = td.querySelector('a');
+                     // 检查当前 element 是否是第一个 <a>
+                    if (firstA && element === firstA){
                             tableContext.columnIndices[tableContext.currentTableId] = columnIndex + 1;
                         } // 新增： 同一单元格内多链接的支持
                     return '数据项-链接';

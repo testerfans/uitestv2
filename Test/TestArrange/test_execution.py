@@ -67,7 +67,14 @@ class TestCaseExecutor:
 
             try:
                 self.context.start_chunk_recording()
-                self._execute_single_case(file_path, sheet_name, test_case, idx)
+                assertion_results = self._execute_single_case(file_path, sheet_name, test_case, idx)
+                failed_messages = [
+                result["message"] for result in assertion_results 
+                if result["status"] in ["failure", "error"]
+                ]
+                if failed_messages:
+                    status = "Fail"
+                    error_msg = "; ".join(failed_messages)  # 用分号分隔多个错误信息
             except Exception as e:
                 logger.error(f"测试用例 {idx}: {case_name} 执行失败: {e}")
                 status = "Fail"
@@ -88,6 +95,7 @@ class TestCaseExecutor:
                     "status": status,
                     "duration": f"{duration:.2f}s",
                     "error": error_msg,
+                    "assertion": assertion_results,
                     "trace": trace_file,
                     'screenshot': screenshot_path
                 })
@@ -96,7 +104,7 @@ class TestCaseExecutor:
         logger.info(f"线程执行完成，共 {len(self.results)} 个测试用例，耗时: {thread_duration:.2f}s")
 
 
-    def _execute_single_case(self,file_path, sheet_name, test_case: Dict, case_index: int) -> None:
+    def _execute_single_case(self,file_path, sheet_name, test_case: Dict, case_index: int) -> list:
         """
         执行单个测试用例
         """
@@ -153,7 +161,7 @@ class TestCaseExecutor:
                             assertion_results.append(result)
                     
                 # 如果所有步骤成功，退出重试循环
-                break
+                return assertion_results
 
             except Exception as e:
                 if attempt == max_attempts:
