@@ -154,10 +154,10 @@ class TestCaseExecutor:
                         assertion_results.append(result)
                     else: 
                         if step.value == '':
-                            result = self.action.assert_text_exist(step.key, step.value, obscure_select = True)
+                            result = self.action.assert_text_exist(step.key, step.value, page_name=self.system_name, file_path=file_path, sheet_name=sheet_name, test_name=test_case['用例名称'],  obscure_select = True)
                             assertion_results.append(result)
                         else:
-                            result = self.action.assert_have_value(step.key, step.value, page_name=self.system_name, menu_levels = {}, obscure_select = True)
+                            result = self.action.assert_have_value(step.key, step.value, page_name=self.system_name, file_path=file_path, sheet_name=sheet_name, test_name=test_case['用例名称'], obscure_select = True)
                             assertion_results.append(result)
                     
                 # 如果所有步骤成功，退出重试循环
