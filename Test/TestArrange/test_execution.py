@@ -111,6 +111,7 @@ class TestCaseExecutor:
         logger.info(f"开始执行测试用例 {case_index}: {test_case['用例名称']}")
         max_attempts = self.retry_count + 1  # 包括初次尝试，总尝试次数 = 重试次数 + 1
         attempt = 1
+        assertion_results = []
         
         while attempt <= max_attempts:
             try:
@@ -140,9 +141,8 @@ class TestCaseExecutor:
 
                 assertion_steps = test_case['断言']  
                 logger.debug(f"执行断言步骤，共 {len(assertion_steps)} 步")
-                assertion_results = []
                 
-
+                assertion_results = []  # 重置为新列表，清除之前的失败记录
                 for step in assertion_steps:
                     step = TransformUtils.process_step_key_value(step)
                     if step.key == 'AI': 
@@ -160,6 +160,18 @@ class TestCaseExecutor:
                             result = self.action.assert_have_value(step.key, step.value, page_name=self.system_name, file_path=file_path, sheet_name=sheet_name, test_name=test_case['用例名称'], obscure_select = True)
                             assertion_results.append(result)
                     
+                # 测试步骤
+                post_actions = test_case.get('后置处理', [])
+                logger.debug(f"执行测试步骤，共 {len(post_actions)} 步")
+                for step in post_actions:
+                    step = TransformUtils.process_step_key_value(step)
+                    self.action.perform_action(
+                        step.key, step.value,
+                        page_name=self.system_name,
+                        menu_levels={},
+                        obscure_select=True
+                    )
+
                 # 如果所有步骤成功，退出重试循环
                 return assertion_results
 
@@ -178,6 +190,7 @@ class TestCaseExecutor:
                     self.action.clean_up(self.system_name)  # 清理当前状态
                     attempt += 1
                     time.sleep(1)  # 可选：等待 1 秒后重试，避免频繁重试
+        return assertion_results  # 确保始终返回结果
 
 
     def get_thread_duration(self) -> float:

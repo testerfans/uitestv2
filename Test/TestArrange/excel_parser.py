@@ -45,7 +45,7 @@ class ExcelTestCaseParser:
             "$": self._handle_dollar_reference,
         }
 
-        self.required_headers = ["用例名称", "优先级", "检查点", "页面", "测试变量", "前置条件", "测试步骤", "断言"]  # Excel必需表头
+        self.required_headers = ["用例名称", "优先级", "检查点", "页面", "测试变量", "前置条件", "测试步骤", "断言","后置处理"]  # Excel必需表头
         self.total_test_cases: int = 0  # 已加载的测试用例总数
 
     def _check_and_replace_brackets(self, text: str, replace: bool = False, check_non_empty: bool = False) -> Tuple[bool, str]:
@@ -59,6 +59,8 @@ class ExcelTestCaseParser:
 
         返回:
             bool: 是否有效
+
+        # 后续还要修改，对于特殊字符的修改
         """
         stack = []
         closing_to_opening = {end: start for start, end in self.bracket_pairs.items()}
@@ -308,6 +310,7 @@ class ExcelTestCaseParser:
                     pre_test_steps = self.parse_test_steps("前置条件", str(row.get("前置条件", "")), test_variables)
                     test_steps = self.parse_test_steps("测试步骤", str(row.get("测试步骤", "")), test_variables)
                     assert_infos = self.parse_test_steps("断言", str(row.get("断言", "")), test_variables)
+                    post_actions = self.parse_test_steps("后置处理", str(row.get("后置处理", "")), test_variables)
 
                     test_case = {
                         "用例名称": test_name,
@@ -316,6 +319,7 @@ class ExcelTestCaseParser:
                         "前置条件": pre_test_steps,
                         "测试步骤": test_steps,
                         "断言": assert_infos,
+                        "后置处理": post_actions
                     }
                     case_priority = test_case["优先级"].lower()
                     if not self.priority or case_priority in self.priority:
