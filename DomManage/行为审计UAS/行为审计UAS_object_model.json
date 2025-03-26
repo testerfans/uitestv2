@@ -1,0 +1,1853 @@
+[
+  {
+    "tagName": "a",
+    "className": [
+      "router-link-active"
+    ],
+    "type": "链接",
+    "subtype": [],
+    "text": "行为审计系统",
+    "textContent": null,
+    "dataTestId": "test-a7bzodqj",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 0,
+      "timestamp": "2025-03-26T06:23:42.545Z"
+    }
+  },
+  {
+    "tagName": "div",
+    "className": [
+      "ant-menu-submenu-title"
+    ],
+    "type": "一级菜单",
+    "subtype": [],
+    "text": "行为审计",
+    "textContent": null,
+    "dataTestId": "test-7hf1jogi",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 1,
+      "timestamp": "2025-03-26T06:23:42.546Z"
+    }
+  },
+  {
+    "tagName": "li",
+    "className": [
+      "ant-menu-item"
+    ],
+    "type": "二级菜单",
+    "subtype": [],
+    "text": "行为检索",
+    "textContent": null,
+    "dataTestId": "test-q37etf3t",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": 1
+    },
+    "meta": {
+      "index": 2,
+      "timestamp": "2025-03-26T06:23:42.546Z"
+    }
+  },
+  {
+    "tagName": "li",
+    "className": [
+      "ant-menu-item"
+    ],
+    "type": "二级菜单",
+    "subtype": [],
+    "text": "云excel敏感数据",
+    "textContent": null,
+    "dataTestId": "test-l5ndquai",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": 1
+    },
+    "meta": {
+      "index": 3,
+      "timestamp": "2025-03-26T06:23:42.546Z"
+    }
+  },
+  {
+    "tagName": "li",
+    "className": [
+      "ant-menu-item"
+    ],
+    "type": "二级菜单",
+    "subtype": [],
+    "text": "下载行为审计",
+    "textContent": null,
+    "dataTestId": "test-v7remf8z",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": 1
+    },
+    "meta": {
+      "index": 4,
+      "timestamp": "2025-03-26T06:23:42.546Z"
+    }
+  },
+  {
+    "tagName": "li",
+    "className": [
+      "ant-menu-item"
+    ],
+    "type": "二级菜单",
+    "subtype": [],
+    "text": "共同访问人员",
+    "textContent": null,
+    "dataTestId": "test-eqzuss98",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": 1
+    },
+    "meta": {
+      "index": 5,
+      "timestamp": "2025-03-26T06:23:42.547Z"
+    }
+  },
+  {
+    "tagName": "li",
+    "className": [
+      "ant-menu-item"
+    ],
+    "type": "二级菜单",
+    "subtype": [],
+    "text": "员工信息查询",
+    "textContent": null,
+    "dataTestId": "test-yup8on3b",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": 1
+    },
+    "meta": {
+      "index": 6,
+      "timestamp": "2025-03-26T06:23:42.547Z"
+    }
+  },
+  {
+    "tagName": "li",
+    "className": [
+      "ant-menu-item"
+    ],
+    "type": "二级菜单",
+    "subtype": [],
+    "text": "添加截图列表",
+    "textContent": null,
+    "dataTestId": "test-xuxbtqd4",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": 1
+    },
+    "meta": {
+      "index": 7,
+      "timestamp": "2025-03-26T06:23:42.547Z"
+    }
+  },
+  {
+    "tagName": "li",
+    "className": [
+      "ant-menu-item"
+    ],
+    "type": "二级菜单",
+    "subtype": [],
+    "text": "审核列表",
+    "textContent": null,
+    "dataTestId": "test-dj4nbx1d",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": 1
+    },
+    "meta": {
+      "index": 8,
+      "timestamp": "2025-03-26T06:23:42.547Z"
+    }
+  },
+  {
+    "tagName": "li",
+    "className": [
+      "ant-menu-item"
+    ],
+    "type": "二级菜单",
+    "subtype": [],
+    "text": "管理员列表",
+    "textContent": null,
+    "dataTestId": "test-mmy2v966",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": 1
+    },
+    "meta": {
+      "index": 9,
+      "timestamp": "2025-03-26T06:23:42.547Z"
+    }
+  },
+  {
+    "tagName": "div",
+    "className": [
+      "ant-menu-submenu-title"
+    ],
+    "type": "一级菜单",
+    "subtype": [],
+    "text": "异常事件",
+    "textContent": null,
+    "dataTestId": "test-l94d9nnw",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 10,
+      "timestamp": "2025-03-26T06:23:42.548Z"
+    }
+  },
+  {
+    "tagName": "li",
+    "className": [
+      "ant-menu-item"
+    ],
+    "type": "二级菜单",
+    "subtype": [],
+    "text": "异常登录",
+    "textContent": null,
+    "dataTestId": "test-3vhb48io",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": false,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": 10
+    },
+    "meta": {
+      "index": 11,
+      "timestamp": "2025-03-26T06:23:42.548Z"
+    }
+  },
+  {
+    "tagName": "li",
+    "className": [
+      "ant-menu-item"
+    ],
+    "type": "二级菜单",
+    "subtype": [],
+    "text": "异常访问人员TOP",
+    "textContent": null,
+    "dataTestId": "test-ljnw85oj",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": false,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": 10
+    },
+    "meta": {
+      "index": 12,
+      "timestamp": "2025-03-26T06:23:42.548Z"
+    }
+  },
+  {
+    "tagName": "li",
+    "className": [
+      "ant-menu-item"
+    ],
+    "type": "二级菜单",
+    "subtype": [],
+    "text": "基于用户事件异常统计",
+    "textContent": null,
+    "dataTestId": "test-zhhi8jcl",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": false,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": 10
+    },
+    "meta": {
+      "index": 13,
+      "timestamp": "2025-03-26T06:23:42.548Z"
+    }
+  },
+  {
+    "tagName": "li",
+    "className": [
+      "ant-menu-item"
+    ],
+    "type": "二级菜单",
+    "subtype": [],
+    "text": "云excel异常文件",
+    "textContent": null,
+    "dataTestId": "test-06mhk7zs",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": false,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": 10
+    },
+    "meta": {
+      "index": 14,
+      "timestamp": "2025-03-26T06:23:42.548Z"
+    }
+  },
+  {
+    "tagName": "div",
+    "className": [
+      "ant-menu-submenu-title"
+    ],
+    "type": "一级菜单",
+    "subtype": [],
+    "text": "数据加解密",
+    "textContent": null,
+    "dataTestId": "test-te3t3inp",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 15,
+      "timestamp": "2025-03-26T06:23:42.548Z"
+    }
+  },
+  {
+    "tagName": "li",
+    "className": [
+      "ant-menu-item",
+      "ant-menu-item-selected"
+    ],
+    "type": "二级菜单",
+    "subtype": [],
+    "text": "下载地址管理",
+    "textContent": null,
+    "dataTestId": "test-w082a1l8",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": 15
+    },
+    "meta": {
+      "index": 16,
+      "timestamp": "2025-03-26T06:23:42.549Z"
+    }
+  },
+  {
+    "tagName": "li",
+    "className": [
+      "ant-menu-item"
+    ],
+    "type": "二级菜单",
+    "subtype": [],
+    "text": "黑白名单管理",
+    "textContent": null,
+    "dataTestId": "test-0z6jgt93",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": 15
+    },
+    "meta": {
+      "index": 17,
+      "timestamp": "2025-03-26T06:23:42.549Z"
+    }
+  },
+  {
+    "tagName": "li",
+    "className": [
+      "ant-menu-item"
+    ],
+    "type": "二级菜单",
+    "subtype": [],
+    "text": "用户解密行为查询",
+    "textContent": null,
+    "dataTestId": "test-66qa4rck",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": 15
+    },
+    "meta": {
+      "index": 18,
+      "timestamp": "2025-03-26T06:23:42.549Z"
+    }
+  },
+  {
+    "tagName": "li",
+    "className": [
+      "ant-menu-item"
+    ],
+    "type": "二级菜单",
+    "subtype": [],
+    "text": "敏感数据解密行为查询",
+    "textContent": null,
+    "dataTestId": "test-ghhv76ao",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": 15
+    },
+    "meta": {
+      "index": 19,
+      "timestamp": "2025-03-26T06:23:42.549Z"
+    }
+  },
+  {
+    "tagName": "li",
+    "className": [
+      "ant-menu-item"
+    ],
+    "type": "二级菜单",
+    "subtype": [],
+    "text": "敏感URL确认列表",
+    "textContent": null,
+    "dataTestId": "test-lr6pcxar",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": 15
+    },
+    "meta": {
+      "index": 20,
+      "timestamp": "2025-03-26T06:23:42.549Z"
+    }
+  },
+  {
+    "tagName": "span",
+    "className": [
+      "ant-breadcrumb-link"
+    ],
+    "type": "Tab标签页",
+    "subtype": [],
+    "text": "数据加解密",
+    "textContent": null,
+    "dataTestId": "test-272hmuw2",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 21,
+      "timestamp": "2025-03-26T06:23:42.550Z"
+    }
+  },
+  {
+    "tagName": "span",
+    "className": [
+      "ant-breadcrumb-separator"
+    ],
+    "type": "纯文本",
+    "subtype": [],
+    "text": "/",
+    "textContent": null,
+    "dataTestId": "test-gc0xnl1c",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 22,
+      "timestamp": "2025-03-26T06:23:42.550Z"
+    }
+  },
+  {
+    "tagName": "span",
+    "className": [
+      "ant-breadcrumb-link"
+    ],
+    "type": "Tab标签页",
+    "subtype": [],
+    "text": "下载地址管理",
+    "textContent": null,
+    "dataTestId": "test-c27ucez6",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 23,
+      "timestamp": "2025-03-26T06:23:42.550Z"
+    }
+  },
+  {
+    "tagName": "span",
+    "className": [
+      "ant-breadcrumb-separator"
+    ],
+    "type": "纯文本",
+    "subtype": [],
+    "text": "/",
+    "textContent": null,
+    "dataTestId": "test-hu5mbykl",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": false,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 24,
+      "timestamp": "2025-03-26T06:23:42.550Z"
+    }
+  },
+  {
+    "tagName": "label",
+    "className": [
+      "ant-form-item-no-colon"
+    ],
+    "type": "标签",
+    "subtype": [],
+    "text": "系统名称",
+    "textContent": null,
+    "dataTestId": "test-o525tw3c",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 25,
+      "timestamp": "2025-03-26T06:23:42.551Z"
+    }
+  },
+  {
+    "tagName": "input",
+    "className": [
+      "ant-select-selection-search-input"
+    ],
+    "type": "下拉框",
+    "subtype": [],
+    "text": "系统名称",
+    "textContent": null,
+    "dataTestId": "test-rm67816j",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": false,
+      "isClickable": true,
+      "isEditable": true,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 26,
+      "timestamp": "2025-03-26T06:23:42.551Z"
+    }
+  },
+  {
+    "tagName": "label",
+    "className": [
+      "ant-form-item-no-colon"
+    ],
+    "type": "标签",
+    "subtype": [],
+    "text": "域名",
+    "textContent": null,
+    "dataTestId": "test-3qdk43eo",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 27,
+      "timestamp": "2025-03-26T06:23:42.551Z"
+    }
+  },
+  {
+    "tagName": "input",
+    "className": [
+      "ant-input"
+    ],
+    "type": "输入框",
+    "subtype": [],
+    "text": "域名-请输入域名",
+    "textContent": null,
+    "dataTestId": "test-mzm3g09b",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": true,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 28,
+      "timestamp": "2025-03-26T06:23:42.552Z"
+    }
+  },
+  {
+    "tagName": "label",
+    "className": [
+      "ant-form-item-no-colon"
+    ],
+    "type": "标签",
+    "subtype": [],
+    "text": "Uri",
+    "textContent": null,
+    "dataTestId": "test-al482v9a",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 29,
+      "timestamp": "2025-03-26T06:23:42.552Z"
+    }
+  },
+  {
+    "tagName": "input",
+    "className": [
+      "ant-input"
+    ],
+    "type": "输入框",
+    "subtype": [],
+    "text": "Uri-请输入Uri",
+    "textContent": null,
+    "dataTestId": "test-7nwho20n",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": true,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 30,
+      "timestamp": "2025-03-26T06:23:42.552Z"
+    }
+  },
+  {
+    "tagName": "label",
+    "className": [
+      "ant-form-item-no-colon"
+    ],
+    "type": "标签",
+    "subtype": [],
+    "text": "是否包含敏感数据",
+    "textContent": null,
+    "dataTestId": "test-tnxzzcow",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 31,
+      "timestamp": "2025-03-26T06:23:42.552Z"
+    }
+  },
+  {
+    "tagName": "input",
+    "className": [
+      "ant-select-selection-search-input"
+    ],
+    "type": "点击下拉框",
+    "subtype": [],
+    "text": "是否包含敏感数据",
+    "textContent": null,
+    "dataTestId": "test-barrxibl",
+    "readonly": true,
+    "iframe": false,
+    "state": {
+      "isVisible": false,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 32,
+      "timestamp": "2025-03-26T06:23:42.553Z"
+    }
+  },
+  {
+    "tagName": "label",
+    "className": [
+      "ant-form-item-no-colon"
+    ],
+    "type": "标签",
+    "subtype": [],
+    "text": "类型",
+    "textContent": null,
+    "dataTestId": "test-qb8xnxf3",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 33,
+      "timestamp": "2025-03-26T06:23:42.553Z"
+    }
+  },
+  {
+    "tagName": "input",
+    "className": [
+      "ant-select-selection-search-input"
+    ],
+    "type": "点击下拉框",
+    "subtype": [],
+    "text": "类型",
+    "textContent": null,
+    "dataTestId": "test-muvyanci",
+    "readonly": true,
+    "iframe": false,
+    "state": {
+      "isVisible": false,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 34,
+      "timestamp": "2025-03-26T06:23:42.553Z"
+    }
+  },
+  {
+    "tagName": "label",
+    "className": [
+      "ant-form-item-no-colon"
+    ],
+    "type": "标签",
+    "subtype": [],
+    "text": "是否确认",
+    "textContent": null,
+    "dataTestId": "test-rua7mzrm",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 35,
+      "timestamp": "2025-03-26T06:23:42.554Z"
+    }
+  },
+  {
+    "tagName": "input",
+    "className": [
+      "ant-select-selection-search-input"
+    ],
+    "type": "点击下拉框",
+    "subtype": [],
+    "text": "是否确认",
+    "textContent": null,
+    "dataTestId": "test-qeasgajo",
+    "readonly": true,
+    "iframe": false,
+    "state": {
+      "isVisible": false,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 36,
+      "timestamp": "2025-03-26T06:23:42.554Z"
+    }
+  },
+  {
+    "tagName": "button",
+    "className": [
+      "ant-btn",
+      "ant-pro-search-but"
+    ],
+    "type": "按钮",
+    "subtype": [],
+    "text": "重 置",
+    "textContent": null,
+    "dataTestId": "test-3kerdpvy",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 37,
+      "timestamp": "2025-03-26T06:23:42.554Z"
+    }
+  },
+  {
+    "tagName": "button",
+    "className": [
+      "ant-btn",
+      "ant-btn-primary",
+      "ant-pro-search-but"
+    ],
+    "type": "按钮",
+    "subtype": [],
+    "text": "查 询",
+    "textContent": null,
+    "dataTestId": "test-im2ywpvd",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 38,
+      "timestamp": "2025-03-26T06:23:42.555Z"
+    }
+  },
+  {
+    "tagName": "a",
+    "className": [
+      "ant-pro-search-expand"
+    ],
+    "type": "链接",
+    "subtype": [],
+    "text": "折叠",
+    "textContent": null,
+    "dataTestId": "test-qfxpwcmy",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 39,
+      "timestamp": "2025-03-26T06:23:42.555Z"
+    }
+  },
+  {
+    "tagName": "button",
+    "className": [
+      "ant-btn",
+      "ant-btn-primary"
+    ],
+    "type": "按钮",
+    "subtype": [],
+    "text": "新 增",
+    "textContent": null,
+    "dataTestId": "test-hq1ob070",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 40,
+      "timestamp": "2025-03-26T06:23:42.555Z"
+    }
+  },
+  {
+    "tagName": "table",
+    "className": [],
+    "type": "表格",
+    "subtype": [],
+    "text": null,
+    "textContent": "序号 系统名称 菜单名称 域名 Uri 是否包含敏感数据 类型 工单 是否确认 确认人 确认时间 最后修改时间 操作",
+    "dataTestId": "test-8kwapiay",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null,
+      "tableId": "table-ooz8xjec"
+    },
+    "meta": {
+      "index": 41,
+      "timestamp": "2025-03-26T06:23:42.556Z"
+    }
+  },
+  {
+    "tagName": "th",
+    "className": [
+      "ant-table-cell"
+    ],
+    "type": "表头",
+    "subtype": [],
+    "text": "表头-序号",
+    "textContent": null,
+    "dataTestId": "test-jfr6o5wj",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null,
+      "tableId": "table-ooz8xjec",
+      "columnIndex": 1
+    },
+    "meta": {
+      "index": 42,
+      "timestamp": "2025-03-26T06:23:42.556Z"
+    }
+  },
+  {
+    "tagName": "th",
+    "className": [
+      "ant-table-cell"
+    ],
+    "type": "表头",
+    "subtype": [],
+    "text": "表头-系统名称",
+    "textContent": null,
+    "dataTestId": "test-zxs00b1h",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null,
+      "tableId": "table-ooz8xjec",
+      "columnIndex": 2
+    },
+    "meta": {
+      "index": 43,
+      "timestamp": "2025-03-26T06:23:42.556Z"
+    }
+  },
+  {
+    "tagName": "th",
+    "className": [
+      "ant-table-cell"
+    ],
+    "type": "表头",
+    "subtype": [],
+    "text": "表头-菜单名称",
+    "textContent": null,
+    "dataTestId": "test-l9ntd6m2",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null,
+      "tableId": "table-ooz8xjec",
+      "columnIndex": 3
+    },
+    "meta": {
+      "index": 44,
+      "timestamp": "2025-03-26T06:23:42.556Z"
+    }
+  },
+  {
+    "tagName": "th",
+    "className": [
+      "ant-table-cell"
+    ],
+    "type": "表头",
+    "subtype": [],
+    "text": "表头-域名",
+    "textContent": null,
+    "dataTestId": "test-2l4f0ktc",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null,
+      "tableId": "table-ooz8xjec",
+      "columnIndex": 4
+    },
+    "meta": {
+      "index": 45,
+      "timestamp": "2025-03-26T06:23:42.556Z"
+    }
+  },
+  {
+    "tagName": "th",
+    "className": [
+      "ant-table-cell"
+    ],
+    "type": "表头",
+    "subtype": [],
+    "text": "表头-Uri",
+    "textContent": null,
+    "dataTestId": "test-5epj50r5",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null,
+      "tableId": "table-ooz8xjec",
+      "columnIndex": 5
+    },
+    "meta": {
+      "index": 46,
+      "timestamp": "2025-03-26T06:23:42.557Z"
+    }
+  },
+  {
+    "tagName": "th",
+    "className": [
+      "ant-table-cell"
+    ],
+    "type": "表头",
+    "subtype": [],
+    "text": "表头-是否包含敏感数据",
+    "textContent": null,
+    "dataTestId": "test-iny8cimf",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null,
+      "tableId": "table-ooz8xjec",
+      "columnIndex": 6
+    },
+    "meta": {
+      "index": 47,
+      "timestamp": "2025-03-26T06:23:42.557Z"
+    }
+  },
+  {
+    "tagName": "th",
+    "className": [
+      "ant-table-cell"
+    ],
+    "type": "表头",
+    "subtype": [],
+    "text": "表头-类型",
+    "textContent": null,
+    "dataTestId": "test-bgcq50gs",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null,
+      "tableId": "table-ooz8xjec",
+      "columnIndex": 7
+    },
+    "meta": {
+      "index": 48,
+      "timestamp": "2025-03-26T06:23:42.557Z"
+    }
+  },
+  {
+    "tagName": "th",
+    "className": [
+      "ant-table-cell"
+    ],
+    "type": "表头",
+    "subtype": [],
+    "text": "表头-工单",
+    "textContent": null,
+    "dataTestId": "test-m4howsic",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null,
+      "tableId": "table-ooz8xjec",
+      "columnIndex": 8
+    },
+    "meta": {
+      "index": 49,
+      "timestamp": "2025-03-26T06:23:42.557Z"
+    }
+  },
+  {
+    "tagName": "th",
+    "className": [
+      "ant-table-cell"
+    ],
+    "type": "表头",
+    "subtype": [],
+    "text": "表头-是否确认",
+    "textContent": null,
+    "dataTestId": "test-e0b23i8h",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null,
+      "tableId": "table-ooz8xjec",
+      "columnIndex": 9
+    },
+    "meta": {
+      "index": 50,
+      "timestamp": "2025-03-26T06:23:42.557Z"
+    }
+  },
+  {
+    "tagName": "th",
+    "className": [
+      "ant-table-cell"
+    ],
+    "type": "表头",
+    "subtype": [],
+    "text": "表头-确认人",
+    "textContent": null,
+    "dataTestId": "test-k6mhtege",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null,
+      "tableId": "table-ooz8xjec",
+      "columnIndex": 10
+    },
+    "meta": {
+      "index": 51,
+      "timestamp": "2025-03-26T06:23:42.557Z"
+    }
+  },
+  {
+    "tagName": "th",
+    "className": [
+      "ant-table-cell"
+    ],
+    "type": "表头",
+    "subtype": [],
+    "text": "表头-确认时间",
+    "textContent": null,
+    "dataTestId": "test-5roh4ir5",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": false,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null,
+      "tableId": "table-ooz8xjec",
+      "columnIndex": 11
+    },
+    "meta": {
+      "index": 52,
+      "timestamp": "2025-03-26T06:23:42.558Z"
+    }
+  },
+  {
+    "tagName": "th",
+    "className": [
+      "ant-table-cell"
+    ],
+    "type": "表头",
+    "subtype": [],
+    "text": "表头-最后修改时间",
+    "textContent": null,
+    "dataTestId": "test-2nqi2xa6",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null,
+      "tableId": "table-ooz8xjec",
+      "columnIndex": 12
+    },
+    "meta": {
+      "index": 53,
+      "timestamp": "2025-03-26T06:23:42.558Z"
+    }
+  },
+  {
+    "tagName": "th",
+    "className": [
+      "ant-table-cell",
+      "ant-table-cell-fix-right",
+      "ant-table-cell-fix-right-first"
+    ],
+    "type": "表头",
+    "subtype": [],
+    "text": "表头-操作",
+    "textContent": null,
+    "dataTestId": "test-sokkiyco",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null,
+      "tableId": "table-ooz8xjec",
+      "columnIndex": 13
+    },
+    "meta": {
+      "index": 54,
+      "timestamp": "2025-03-26T06:23:42.558Z"
+    }
+  },
+  {
+    "tagName": "td",
+    "className": [
+      "ant-table-cell"
+    ],
+    "type": "数据项",
+    "subtype": [],
+    "text": "暂无数据",
+    "textContent": null,
+    "dataTestId": "test-uicxi5ku",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null,
+      "tableId": "table-ooz8xjec",
+      "columnIndex": 1,
+      "rowIndex": 1
+    },
+    "meta": {
+      "index": 55,
+      "timestamp": "2025-03-26T06:23:42.558Z"
+    }
+  },
+  {
+    "tagName": "p",
+    "className": [
+      "ant-empty-description"
+    ],
+    "type": "纯文本",
+    "subtype": [],
+    "text": "暂无数据",
+    "textContent": null,
+    "dataTestId": "test-c2chjw0n",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null,
+      "tableId": "table-ooz8xjec"
+    },
+    "meta": {
+      "index": 56,
+      "timestamp": "2025-03-26T06:23:42.558Z"
+    }
+  },
+  {
+    "tagName": "span",
+    "className": [],
+    "type": "纯文本",
+    "subtype": [],
+    "text": "技术负责：",
+    "textContent": null,
+    "dataTestId": "test-5rqzlo25",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null,
+      "tableId": "table-ooz8xjec"
+    },
+    "meta": {
+      "index": 57,
+      "timestamp": "2025-03-26T06:23:42.559Z"
+    }
+  },
+  {
+    "tagName": "a",
+    "className": [],
+    "type": "链接",
+    "subtype": [],
+    "text": "李志恒",
+    "textContent": null,
+    "dataTestId": "test-pq3h253l",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": true
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": "test-5rqzlo25",
+      "tableId": "table-ooz8xjec"
+    },
+    "meta": {
+      "index": 58,
+      "timestamp": "2025-03-26T06:23:42.559Z"
+    }
+  },
+  {
+    "tagName": "div",
+    "className": [
+      "ant-select-item-option-content"
+    ],
+    "type": "下拉框选项",
+    "subtype": [],
+    "text": "工单系统",
+    "textContent": null,
+    "dataTestId": "test-y53bvul6",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": false,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null,
+      "tableId": "table-ooz8xjec"
+    },
+    "meta": {
+      "index": 59,
+      "timestamp": "2025-03-26T06:23:42.559Z"
+    }
+  },
+  {
+    "tagName": "div",
+    "className": [
+      "ant-select-item-option-content"
+    ],
+    "type": "下拉框选项",
+    "subtype": [],
+    "text": "是",
+    "textContent": null,
+    "dataTestId": "test-89aa8zt5",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": false,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null,
+      "tableId": "table-ooz8xjec"
+    },
+    "meta": {
+      "index": 60,
+      "timestamp": "2025-03-26T06:23:42.560Z"
+    }
+  },
+  {
+    "tagName": "div",
+    "className": [
+      "ant-select-item-option-content"
+    ],
+    "type": "下拉框选项",
+    "subtype": [],
+    "text": "否",
+    "textContent": null,
+    "dataTestId": "test-1at2yywv",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": false,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null,
+      "tableId": "table-ooz8xjec"
+    },
+    "meta": {
+      "index": 61,
+      "timestamp": "2025-03-26T06:23:42.560Z"
+    }
+  },
+  {
+    "tagName": "div",
+    "className": [
+      "ant-select-item-option-content"
+    ],
+    "type": "下拉框选项",
+    "subtype": [],
+    "text": "黑名单",
+    "textContent": null,
+    "dataTestId": "test-6w8z2p8i",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": false,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null,
+      "tableId": "table-ooz8xjec"
+    },
+    "meta": {
+      "index": 62,
+      "timestamp": "2025-03-26T06:23:42.560Z"
+    }
+  },
+  {
+    "tagName": "div",
+    "className": [
+      "ant-select-item-option-content"
+    ],
+    "type": "下拉框选项",
+    "subtype": [],
+    "text": "白名单",
+    "textContent": null,
+    "dataTestId": "test-9r9c5693",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": false,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null,
+      "tableId": "table-ooz8xjec"
+    },
+    "meta": {
+      "index": 63,
+      "timestamp": "2025-03-26T06:23:42.560Z"
+    }
+  },
+  {
+    "tagName": "div",
+    "className": [
+      "ant-select-item-option-content"
+    ],
+    "type": "下拉框选项",
+    "subtype": [],
+    "text": "待处理",
+    "textContent": null,
+    "dataTestId": "test-ov03lrk1",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": false,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null,
+      "tableId": "table-ooz8xjec"
+    },
+    "meta": {
+      "index": 64,
+      "timestamp": "2025-03-26T06:23:42.561Z"
+    }
+  },
+  {
+    "tagName": "div",
+    "className": [
+      "ant-select-item-option-content"
+    ],
+    "type": "下拉框选项",
+    "subtype": [],
+    "text": "是",
+    "textContent": null,
+    "dataTestId": "test-se5e5hnv",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": false,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null,
+      "tableId": "table-ooz8xjec"
+    },
+    "meta": {
+      "index": 65,
+      "timestamp": "2025-03-26T06:23:42.561Z"
+    }
+  },
+  {
+    "tagName": "div",
+    "className": [
+      "ant-select-item-option-content"
+    ],
+    "type": "下拉框选项",
+    "subtype": [],
+    "text": "否",
+    "textContent": null,
+    "dataTestId": "test-o17iv6dc",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": false,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null,
+      "tableId": "table-ooz8xjec"
+    },
+    "meta": {
+      "index": 66,
+      "timestamp": "2025-03-26T06:23:42.561Z"
+    }
+  }
+]

@@ -38,7 +38,8 @@ class Action:
             'toggle': self.click,
             '关闭按钮': self.click,
             '数据项-链接': self.click_table_element,
-            'textarea': self.input_text
+            'textarea': self.input_text,
+            '点击下拉框': self.click_select
         }
 
 
@@ -181,6 +182,8 @@ class Action:
                 handler(text, value, page_name=page_name, menu_levels=menu_levels)
             elif handler == self.click_table_element:
                 handler(locator,text, page_name=page_name, menu_levels=menu_levels)
+            elif handler == self.click_select:
+                handler(text, value, locator, page_name=page_name, menu_levels=menu_levels, obscure_select=obscure_select)
             else:
                 handler(text, locator, page_name=page_name, menu_levels=menu_levels)
             return self
@@ -209,6 +212,21 @@ class Action:
             logger.info(f"成功点击元素 (text: '{text}')")
         except Exception as e:
             # logger.error(f"点击元素 '{text}' 失败: {e}")
+            raise
+
+    @DOMElementAnalyzer.extract_elements_decorator()
+    def click_select(self, text: str, value: str, locator: str = None, page_name: str = None, menu_levels: list = None, obscure_select=False) -> None:
+        try:
+            action_type, subtype, locator, states = self._ensure_element_actionable(text, page_name=page_name,menu_levels=menu_levels, strict=True, obscure_select = obscure_select)
+
+            self.page_manager.click_element(locator)
+            self.analyzer.elements = self.analyzer.extract_dom_elements(page_name, menu_levels=menu_levels)
+            action_type, subtype, locator, states = self.analyzer.get_action_info(text, obscure_select=obscure_select)
+            value_action_type, subtype, value_locator, value_states = self._ensure_element_actionable(value, page_name=page_name,menu_levels=menu_levels, strict=True)
+            self.page_manager.click_element(value_locator)
+
+        except Exception as e:
+            logger.error(f"点击文本 '{text}' 失败: {e}")
             raise
 
     @DOMElementAnalyzer.extract_elements_decorator()
@@ -291,10 +309,6 @@ class Action:
             logger.error(f"处理弹窗 '{text}' 失败: {e}")
             raise ValueError(f"处理弹窗 '{text}' 失败: {e}")
         return self
-
-    @DOMElementAnalyzer.extract_elements_decorator()
-    def click_select(self):
-        pass  # 未实现，保留占位符
 
 
     @DOMElementAnalyzer.extract_elements_decorator()

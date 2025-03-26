@@ -58,15 +58,28 @@ class PageManager:
                 logger.debug(f"开始监控网络稳定性，超时 {max_timeout}ms，检查间隔 1.5s")
                 self.page.wait_for_load_state("domcontentloaded", timeout=max_timeout)
                 active_requests = 0
+                active_request_urls = set()  # 存储活跃请求的 URL
+                excluded_urls = ["https://adminnew.edianzu.cn/assets/rd.png"]
 
                 def on_request(request):
+                     # 判断当前请求是否在排除的 URL 列表中
+                    if any(excluded_url in request.url for excluded_url in excluded_urls):
+                        logger.debug(f"请求被排除: {request.url}")
+                        return  # 跳过这个请求
+                    
                     nonlocal active_requests
                     active_requests += 1
+                    active_request_urls.add(request.url)  # 添加到活跃请求列表
                     logger.debug(f"检测到新请求: {request.url}")
 
                 def on_response(response):
+                    # 判断当前请求是否在排除的 URL 列表中
+                    if any(excluded_url in response.url for excluded_url in excluded_urls):
+                        logger.debug(f"响应被排除: {response.url}")
+                        return  # 跳过这个响应
                     nonlocal active_requests
                     active_requests = max(0, active_requests - 1)
+                    active_request_urls.discard(response.url)  # 从活跃请求列表中移除已完成的请求
                     logger.debug(f"请求完成: {response.url}")
 
                 self.page.on("request", on_request)
@@ -83,6 +96,10 @@ class PageManager:
                             break
                     else:
                         logger.warning(f"网络未在 {max_timeout}ms 内稳定，继续执行")
+                    # 如果网络未稳定，输出所有未完成的请求
+                    if active_requests > 0:
+                        logger.warning(f"仍有活跃请求，未稳定的请求 URLs: {', '.join(active_request_urls)}")
+
                 finally:
                     self.page.remove_listener("request", on_request)
                     self.page.remove_listener("response", on_response)
@@ -104,7 +121,7 @@ class PageManager:
         except Exception as e:
             raise ValueError(f"等待元素状态 '{state}' 失败: {e}")
 
-    @_wait_after_action
+    # @_wait_after_action
     def execute_js(self, script: str, locator: Optional[Union[Locator, List[Locator]]] = None, 
                    args: Optional[Any] = None) -> Any:
         """执行 JavaScript 脚本，支持全页面或特定元素（单个或多个）。"""
@@ -133,7 +150,7 @@ class PageManager:
         except Exception as e:
             raise ValueError(f"执行 JavaScript 失败: {e}")
 
-    @_wait_after_action
+    # @_wait_after_action
     def open_url(self, url: str) -> None:
         """打开 URL 并等待加载完成。"""
         if not url or not isinstance(url, str):
@@ -221,7 +238,7 @@ class PageManager:
         except Exception as e:
             raise ValueError(f"截图失败: {e}")
 
-    @_wait_after_action
+    # @_wait_after_action
     def scroll_into_view_if_needed(self, locator: Locator, timeout: int = 3000) -> None:
         """将元素滚动到可见区域。"""
         if not locator:
@@ -252,7 +269,7 @@ class PageManager:
         except Exception as e:
             raise ValueError(f"保存下载文件失败: {e}")
 
-    @_wait_after_action
+    # @_wait_after_action
     def upload_file(self, locator: Locator, files: Union[str, List[str]]) -> None:
         """
         上传文件到页面，支持单个或多个文件。
@@ -303,7 +320,7 @@ class PageManager:
         except Exception as e:
             raise ValueError(f"生成定位器失败 (selector: {selector}, iframe: {iframe_selector}): {e}")
 
-    @_wait_after_action
+    # @_wait_after_action
     def press_key(self, locator: Locator, key: str) -> None:
         """在元素上按下指定按键。"""
         if not locator:
@@ -325,7 +342,7 @@ class PageManager:
         except Exception as e:
             raise ValueError(f"点击元素失败: {e}")
 
-    @_wait_after_action
+    # @_wait_after_action
     def clear_text(self, locator: Locator) -> None:
         """清除元素文本内容。"""
         if not locator:
@@ -335,7 +352,7 @@ class PageManager:
         except Exception as e:
             raise ValueError(f"清除元素文本失败: {e}")
 
-    @_wait_after_action
+    # @_wait_after_action
     def type_text(self, locator: Locator, text: str, is_confirm: bool = False) -> None:
         """在元素中输入文本，可选按 Enter 确认。"""
         if not locator:

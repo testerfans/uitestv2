@@ -1,0 +1,374 @@
+[
+  {
+    "tagName": "div",
+    "className": [
+      "ant-tabs-tab-btn"
+    ],
+    "type": "Tab标签页",
+    "subtype": [],
+    "text": "账号登录",
+    "textContent": null,
+    "dataTestId": "test-8oihx4f1",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 0,
+      "timestamp": "2025-03-26T06:22:52.783Z"
+    }
+  },
+  {
+    "tagName": "div",
+    "className": [
+      "ant-tabs-tab-btn"
+    ],
+    "type": "Tab标签页",
+    "subtype": [],
+    "text": "手机号登录",
+    "textContent": null,
+    "dataTestId": "test-a12h4ofm",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 1,
+      "timestamp": "2025-03-26T06:22:52.783Z"
+    }
+  },
+  {
+    "tagName": "input",
+    "className": [
+      "ant-input"
+    ],
+    "type": "输入框",
+    "subtype": [],
+    "text": "邮箱账号",
+    "textContent": null,
+    "dataTestId": "test-evc6c13x",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": true,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 2,
+      "timestamp": "2025-03-26T06:22:52.784Z"
+    }
+  },
+  {
+    "tagName": "input",
+    "className": [
+      "ant-input"
+    ],
+    "type": "输入框",
+    "subtype": [],
+    "text": "请输入密码",
+    "textContent": null,
+    "dataTestId": "test-zuphtsb9",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": true,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 3,
+      "timestamp": "2025-03-26T06:22:52.784Z"
+    }
+  },
+  {
+    "tagName": "span",
+    "className": [
+      "findback-pwd"
+    ],
+    "type": "纯文本",
+    "subtype": [],
+    "text": "重置密码",
+    "textContent": null,
+    "dataTestId": "test-7b5e6k6s",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 4,
+      "timestamp": "2025-03-26T06:22:52.791Z"
+    }
+  },
+  {
+    "tagName": "button",
+    "className": [
+      "ant-btn",
+      "ant-btn-primary",
+      "login-but"
+    ],
+    "type": "按钮",
+    "subtype": [],
+    "text": "登 录",
+    "textContent": null,
+    "dataTestId": "test-7lhvknpa",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 5,
+      "timestamp": "2025-03-26T06:22:52.793Z"
+    }
+  },
+  {
+    "tagName": "input",
+    "className": [
+      "ant-input"
+    ],
+    "type": "输入框",
+    "subtype": [],
+    "text": "手机号",
+    "textContent": null,
+    "dataTestId": "test-k2bj57w7",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": false,
+      "isClickable": false,
+      "isEditable": true,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 6,
+      "timestamp": "2025-03-26T06:22:52.793Z"
+    }
+  },
+  {
+    "tagName": "input",
+    "className": [
+      "ant-input"
+    ],
+    "type": "输入框",
+    "subtype": [],
+    "text": "请输入验证码",
+    "textContent": null,
+    "dataTestId": "test-vwe5wrdn",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": false,
+      "isClickable": false,
+      "isEditable": true,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 7,
+      "timestamp": "2025-03-26T06:22:52.793Z"
+    }
+  },
+  {
+    "tagName": "span",
+    "className": [],
+    "type": "纯文本",
+    "subtype": [],
+    "text": "获取验证码",
+    "textContent": null,
+    "dataTestId": "test-a64i04mn",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": false,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 8,
+      "timestamp": "2025-03-26T06:22:52.794Z"
+    }
+  },
+  {
+    "tagName": "button",
+    "className": [
+      "ant-btn",
+      "ant-btn-primary",
+      "login-but"
+    ],
+    "type": "按钮",
+    "subtype": [],
+    "text": "登 录",
+    "textContent": null,
+    "dataTestId": "test-tqbrf75x",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": false,
+      "isClickable": true,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 9,
+      "timestamp": "2025-03-26T06:22:52.794Z"
+    }
+  },
+  {
+    "tagName": "span",
+    "className": [],
+    "type": "纯文本",
+    "subtype": [],
+    "text": "登录说明:",
+    "textContent": null,
+    "dataTestId": "test-jo7em8dv",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 10,
+      "timestamp": "2025-03-26T06:22:52.794Z"
+    }
+  },
+  {
+    "tagName": "span",
+    "className": [],
+    "type": "纯文本",
+    "subtype": [],
+    "text": "请输入权限系统密码登录后再跳转CRM，请勿使用CRM系统密码",
+    "textContent": null,
+    "dataTestId": "test-0ib5fnt8",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": false,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 11,
+      "timestamp": "2025-03-26T06:22:52.794Z"
+    }
+  },
+  {
+    "tagName": "span",
+    "className": [],
+    "type": "纯文本",
+    "subtype": [],
+    "text": "操作指引:",
+    "textContent": null,
+    "dataTestId": "test-46jjrpyp",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": null
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 12,
+      "timestamp": "2025-03-26T06:22:52.794Z"
+    }
+  },
+  {
+    "tagName": "a",
+    "className": [],
+    "type": "popup",
+    "subtype": [],
+    "text": "接入权限系统后CRM登录手册",
+    "textContent": null,
+    "dataTestId": "test-isurp69s",
+    "readonly": false,
+    "iframe": false,
+    "state": {
+      "isVisible": true,
+      "isClickable": false,
+      "isEditable": false,
+      "isNavigatable": true
+    },
+    "context": {
+      "iframeId": null,
+      "parentId": null
+    },
+    "meta": {
+      "index": 13,
+      "timestamp": "2025-03-26T06:22:52.795Z"
+    }
+  }
+]

@@ -141,7 +141,10 @@
         try {
             element.setAttribute('data-test-id', dataTestId);
             if (shouldHighlight) {
-                element.style.opacity = '1';  // 新增：确保它不透明
+                const currentOpacity = window.getComputedStyle(element).opacity;
+                if (currentOpacity === '0') {
+                    element.style.opacity = '0.5';  // Make sure it's visible
+                }
                 element.style.outline = `2px solid ${COLOR_POOL[index % COLOR_POOL.length]}`;
                 // element.style.display = 'block'; // 确保显示
                 element.style.minHeight = '1px'; // 防止塌陷
@@ -160,7 +163,7 @@
         if (['标签', '纯文本','toggle'].includes(type)) {
             return false;
         }
-        if (['一级菜单', '二级菜单', '下拉框'].includes(type)) {
+        if (['一级菜单', '二级菜单', '下拉框','点击下拉框'].includes(type)) {
             return true;
         }
     
@@ -241,7 +244,8 @@
                 return '标签';
             case 'input':
                 if (isDateControl(element)) return '日期控件';
-                if (attributes['type'] === 'search') return '下拉框';
+                if (attributes['type'] === 'search' && window.getComputedStyle(element).opacity !== '0.5') return '下拉框';
+                if (attributes['type'] === 'search' && window.getComputedStyle(element).opacity === '0.5') return '点击下拉框';
                 // if (attributes['type'] === 'file') return '导入'; 这个没有占位符和直接文本 和button是同级的
                 const td = element.closest('td');
 				if (td) {
@@ -322,6 +326,42 @@
             return label ? `${labelname}-${attributes['placeholder'] || ''}`.trim() : attributes['placeholder'] || null;
         }
         if (type === '下拉框') {
+            const formItem = element.closest('.ant-form-item');
+            const selector = element.closest('.ant-select-selector');
+            const placeholder = selector?.querySelector('.ant-select-selection-placeholder');
+            let label = formItem?.querySelector('.ant-form-item-label label'); 
+            // 如果本身没有 label 就看下 const spaceItem = element.closest('.ant-space'); 有就找到下面第一个label , 有就重新赋值 label ,没有就算了
+            // 如果本身没有 label，就从 .ant-space 中找第一个 label
+            if (!label) {
+                const spaceItem = element.closest('.ant-space');
+                if (spaceItem) {
+                    const newLabel = spaceItem.querySelector('.ant-space-item .ant-form-item-label label');
+                    if (newLabel) label = newLabel; // 重新赋值 label
+                }
+               // 如果仍然没有 label，从 .ant-col 的同级前一个元素中找 label
+                if (!label) {
+                    const colParent = element.closest('.ant-form-item')?.closest('.ant-col');
+                    if (colParent) {
+                        const previousSibling = colParent.previousElementSibling; // .ant-col 的同级前一个元素
+                        if (previousSibling) {
+                            const newLabel = previousSibling.querySelector('.ant-form-item-label label');
+                            if (newLabel) {
+                                label = newLabel; // 重新赋值 label
+                            }
+                        }
+                    }
+                }
+            }
+            const labelText = getOwnText(label);
+            const placeholderText = getOwnText(placeholder);
+            // 如果 placeholderText 存在且非空，组合 label 和 placeholder，否则只返回 label 或 null
+            if (placeholderText) {
+                return labelText ? `${labelText}-${placeholderText}`.trim() : placeholderText;
+            } else {
+                return labelText || null;
+            }
+        }
+        if (type === '点击下拉框') {
             const formItem = element.closest('.ant-form-item');
             const selector = element.closest('.ant-select-selector');
             const placeholder = selector?.querySelector('.ant-select-selection-placeholder');

@@ -83,7 +83,7 @@ class TestCaseExecutor:
                 self.action.clean_up(self.system_name) # 还是要加上后置处理
                 self.context.stop_chunk_recording(f'Records/{self.system_name}', f"{path}")
                 duration = time.time() - start_case_time
-                # 检查截图文件是否存在
+                self.action.take_screenshot(self.system_name, file_path, sheet_name,test_case['用例名称'], full_page = True)
                 screenshot_exists = os.path.exists(screenshot_file)
                 screenshot_path = screenshot_file.replace("\\", "/") if screenshot_exists else None
 
