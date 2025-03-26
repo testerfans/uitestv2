@@ -167,7 +167,11 @@ class TestCaseExecutor:
                 if attempt == max_attempts:
                     self.action.take_screenshot(self.system_name, file_path, sheet_name,test_case['用例名称'], full_page = True)
                     logger.error(f"执行测试用例{case_index}: {test_case['用例名称']}失败: {e}")
-                    raise ValueError(f"执行测试用例{case_index}: {test_case['用例名称']}失败: {e}")
+                    assertion_results.append({
+                    "status": "error",
+                    "message": f"执行失败: {str(e)}"
+                    })
+                    return assertion_results  # 返回失败结果
                 else:
                     # 重试前记录日志并清理状态
                     logger.warning(f"测试用例 {case_index}: {test_case['用例名称']} 第 {attempt} 次尝试失败: {e}")

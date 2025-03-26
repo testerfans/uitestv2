@@ -244,8 +244,8 @@
                 return '标签';
             case 'input':
                 if (isDateControl(element)) return '日期控件';
-                if (attributes['type'] === 'search' && window.getComputedStyle(element).opacity !== '0.5') return '下拉框';
-                if (attributes['type'] === 'search' && window.getComputedStyle(element).opacity === '0.5') return '点击下拉框';
+                if (attributes['type'] === 'search' && window.getComputedStyle(element).opacity !== '0.5' && window.getComputedStyle(element).opacity !== '0') return '下拉框';
+                if (attributes['type'] === 'search' && (window.getComputedStyle(element).opacity === '0.5' || window.getComputedStyle(element).opacity === '0')) return '点击下拉框';
                 // if (attributes['type'] === 'file') return '导入'; 这个没有占位符和直接文本 和button是同级的
                 const td = element.closest('td');
 				if (td) {
