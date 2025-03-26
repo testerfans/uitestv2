@@ -1,62 +1,133 @@
-__pycache__/conftest.cpython-313.pyc
-Browser/__pycache__/browser_manager.cpython-313.pyc
-Browser/__pycache__/context_manager.cpython-313.pyc
-Browser/__pycache__/page_manager.cpython-313.pyc
-Test/TestExecute/__pycache__/menu_handler.cpython-313.pyc
-Test/TestExecute/__pycache__/test_menu_operations.cpython-313.pyc
-Utils/__pycache__/config_loader.cpython-313.pyc
-Controller/__pycache__/action.cpython-313.pyc
-Controller/__pycache__/menu_handler.cpython-313.pyc
-Automation/__pycache__/browser_automation.cpython-313.pyc
-Automation/__pycache__/test_automation.cpython-313.pyc
-DomManage/__pycache__/dom_analyse.cpython-313.pyc
-DomManage/X-PIMS/X-PIMS_object_model.json
-DomManage/X-PIMS/备件清单管理-备件换件_object_model.json
-DomManage/易点云权限管理系统/易点云权限管理系统_object_model.json
-DomManage/权限管理系统/权限管理系统_object_model.json
-DomManage/登录界面/登录界面_object_model.json
-Log/X-PIMS/automation_20250316_225535.log
-Log/X-PIMS/automation_20250316_232838.log
-Log/X-PIMS/automation_20250316_233450.log
-Log/X-PIMS/automation_20250316_234105.log
-Log/X-PIMS/automation_20250316_234533.log
-Test/TestArrange/__pycache__/excel_parser.cpython-313.pyc
-Test/TestArrange/__pycache__/test_execution.cpython-313.pyc
-.gitignore
-Utils/__pycache__/logging_utils.cpython-313.pyc
-Utils/__pycache__/other_tool.cpython-313.pyc
-Log/X-PIMS/automation_20250317_111409.log
-Log/X-PIMS/automation_20250317_133120.log
-Log/X-PIMS/automation_20250317_133509.log
-Log/X-PIMS/automation_20250317_144528.log
-Log/X-PIMS/automation_20250317_145848.log
-Log/X-PIMS/
-Log/风控系统2.0/automation_20250318_182224.log
-Log/风控系统2.0/automation_20250318_182733.log
-Log/风控系统2.0/automation_20250318_182917.log
-Log/风控系统2.0/
-Utils/data_generator.py
-Test/TestData/风控系统2.0/任务池_任务队列_测试用例.xlsx
-DomManage/__pycache__/dom_cleaner.cpython-313.pyc
-Utils/__pycache__/ai_assert.cpython-313.pyc
-Utils/__pycache__/build_in_fuc.cpython-313.pyc
-element_search_log.txt
-Utils/__pycache__/excel_handler.cpython-313.pyc
-Utils/__pycache__/llm_client.cpython-313.pyc
-Test/TestData/X-PIMS/备件清单管理_备件换件_测试用例.xlsx
-Test/TestData/行为审计UAS/~$数据加解密_下载地址管理_测试用例.xlsx
-Test/TestData/行为审计UAS/数据加解密_下载地址管理_测试用例.xlsx
-Log/行为审计UAS/
-DomManage/行为审计UAS/数据加解密-下载地址管理_object_model.json
-DomManage/行为审计UAS/行为审计UAS_object_model.json
-Test/TestFiles/导入收料sn模版.xlsx
-Records/行为审计UAS/
-Records/X-PIMS/test-006.zip
-Test/TestArrange/__pycache__/generate_html_report.cpython-313.pyc
-Records/X-PIMS/
-Reports/X-PIMS/
-Test/TestData/X-PIMS/备件清单管理_备件换件_测试用例.xlsx
-Test/TestFiles/导入收料sn模版.xlsx
-Screenshot/
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+# Usually these files are written by a python script from a template
+# before PyInstaller builds the exe, so as to inject date/other infos into it.
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+__pytest_cache__/
+.coverage_rc
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+build/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb_checkpoints
+
+# PyCharm
+.idea/
+*.idea/
+
+# VS Code
+.vscode/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Logs and databases
+*.log
+*.sqlite3
+
+# Environment variables
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pylint
+.pylint.d/
+
+# Pyre type checker
+.pyre/
+
+~*.xlsx
+
 Reports/
-Templates/test.html
+Records/
