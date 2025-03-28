@@ -228,7 +228,7 @@
             case 'span':
                 if (classList.includes('ant-breadcrumb-link')) return 'Tab标签页';
                 if (element.closest('a.item') && element.classList.contains('tit')) break;
-                if (element.closest('td.ant-table-cell')) break;
+                if (element.closest('td.ant-table-cell') && !element.querySelector('input[type=checkbox]')) break;
                 if (element.closest('div.items-center')) break;
                 if (element.parentElement?.tagName.toLowerCase() !== 'button' &&
                     getOwnText(element) &&
@@ -237,6 +237,17 @@
                     !element.closest('label[ant-checkbox-wrapper]') && 
                     !element.closest('div.ant-select-selector')) return '纯文本';
                 if (classList.includes('ant-picker-clear')) return '日期清空';
+                // 新增： checkbox 
+                if (classList.includes('ant-checkbox') && element.querySelector('input[type=checkbox]') && !element.closest('td')) return 'checkbox';
+                if (element.querySelector('input[type=checkbox]')) {
+                    const td = element.closest('td');
+                    const columnIndex = Array.from(element.closest('tr.ant-table-row').children).indexOf(element.closest('td'));
+                    const firstC = td.querySelector('input[type=checkbox]');
+                    if (firstC){
+                            tableContext.columnIndices[tableContext.currentTableId] = columnIndex + 1;
+                        }
+                    return '数据项-checkbox';
+                }
                 break;
             case 'label':
                 if (classList.includes('ant-checkbox-wrapper') || classList.includes('ant-radio-button-wrapper')) return '按钮';
@@ -250,7 +261,7 @@
                 const td = element.closest('td');
 				if (td) {
 					const tr = td.closest('tr.ant-table-row');
-					if (tr) {
+					if (tr && attributes['type'] !== 'checkbox') { // 新增
 						const columnIndex = Array.from(tr.children).indexOf(td);
 						console.log('columnIndex:', columnIndex);
 						tableContext.columnIndices[tableContext.currentTableId] = columnIndex + 1;
@@ -298,7 +309,7 @@
                 tableContext.columnIndices[tableContext.currentTableId] = columnIndex + 1;
                 return '表头';
             case 'td':
-                if (!element.querySelector('a') && element.closest('table') &&
+                if (!element.querySelector('a') && element.closest('table') && !element.querySelector('input')  &&// 新增
                     (element.closest('tr').getAttribute('aria-hidden') !== 'true' || !element.closest('tr').hasAttribute('aria-hidden'))) {
                     const colIndex = Array.from(element.parentElement.children).indexOf(element);
                     tableContext.columnIndices[tableContext.currentTableId] = colIndex + 1;
@@ -308,6 +319,9 @@
             case 'tr':
                 const rowIndex = Array.from(element.parentElement.children).indexOf(element);
                 tableContext.rowIndices[tableContext.currentTableId] = rowIndex + 1;
+                break; // 新增
+            case 'checkbox':
+                return 'checkbox'; 
             case 'p':
                 if (getOwnText(element)) return '纯文本';
                 break;
@@ -448,14 +462,22 @@
         if (type === '关闭按钮') return '关闭';
         if (type === '按钮' && getDeepText(element)==='关闭') return '取消';
         if (type === '页面跳转输入框') return '页面跳转';
-        if (['数据项', '数据项-链接', '数据项-输入框'].includes(type)  ) {
+        if (['数据项', '数据项-链接', '数据项-输入框'].includes(type)  ) { // 新增
 			const tagName = element.tagName.toLowerCase();
 			if (tagName === 'input') {
-				return getOwnText(element) || element.getAttribute('placeholder') || '';
+				return getOwnText(element) || element.getAttribute('placeholder') || element.value ||'';
 			} else if (tagName === 'a') {
 				return getOwnText(element) || '';
 			}
 		}
+        if (type === '数据项-checkbox') {
+            return 'checkbox';
+        }// 新增
+        // 新增
+        if (type === '表头') {
+            if (element.querySelector('input[type=checkbox]')) {return 'checkbox';}
+            else { return getOwnText(element) || textContent || null;}
+        }
         return getOwnText(element) || textContent || null;
     }
 
@@ -507,17 +529,18 @@
                 }
             }
 
-            const columnIndex = ['表头', '数据项','数据项-链接', '数据项-输入框'].includes(type) && tableContext.currentTableId
+            const columnIndex = ['表头', '数据项','数据项-链接', '数据项-输入框', '数据项-checkbox'].includes(type) && tableContext.currentTableId
                 ? tableContext.columnIndices[tableContext.currentTableId]
-                : null;
+                : null; // 新增
             
-            const rowIndex = ['数据项','数据项-链接', '数据项-输入框'].includes(type) && tableContext.currentTableId
+            const rowIndex = ['数据项','数据项-链接', '数据项-输入框', '数据项-checkbox'].includes(type) && tableContext.currentTableId
                 ? tableContext.rowIndices[tableContext.currentTableId] - 1
-                : null;
+                : null;// 新增
 
-            if (['数据项-链接', '数据项-输入框'].includes(type)) {
+            if (['数据项-链接', '数据项-输入框', '数据项-checkbox'].includes(type)) {
                 if (type === '数据项-输入框')  { subtype.push('输入框') ;  type = '数据项';}
                 else if (type === '数据项-链接') {subtype.push('链接');type = '数据项';}
+                else if (type === '数据项-checkbox') {subtype.push('checkbox');type = '数据项';}
                 else subtype.push('');
             }
 
@@ -526,13 +549,13 @@
                 subtype.push('页面跳转')
             }
 
-            const additional_visible = element.closest('td') && element.tagName === 'A' ? true : false;
+            const additional_visible = element.closest('td') && element.tagName === 'A' &&  !element.closest('div.ant-modal-content')? true : false;
 
             // Check if element is an <input> inside a <span> with specific class and overflow
             const spanAncestor = element.closest('div.ant-modal-content');
             const additional_visible_2 = spanAncestor  && 
                                         window.getComputedStyle(spanAncestor).overflow === 'visible' && 
-                                        element.tagName === 'INPUT' ? true : false;
+                                        (element.tagName === 'INPUT'|| element.tagName === 'SPAN' ) ? true : false;
 
             result.push({
                 tagName,

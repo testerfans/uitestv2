@@ -65,20 +65,38 @@ class TestCaseExecutor:
             trace_file = f"Records/{self.system_name}/{path}.zip"
             screenshot_file = os.path.abspath(f"Screenshot/{self.system_name}/{path}.png")
 
+
             try:
                 self.context.start_chunk_recording()
                 assertion_results = self._execute_single_case(file_path, sheet_name, test_case, idx)
-                failed_messages = [
-                result["message"] for result in assertion_results 
-                if result["status"] in ["failure", "error"]
-                ]
+                # 确保 assertion_results 是列表
+                if not isinstance(assertion_results, (list, tuple)):
+                    raise ValueError(f"Expected list or tuple, got {type(assertion_results)}: {assertion_results}")
+
+                # 定义失败状态（兼容字符串和布尔值）
+                failure_states = {"failure", "error", "False", False}
+
+                # 提取失败消息
+                failed_messages = []
+                for result in assertion_results:
+                    if not isinstance(result, dict):
+                        logger.warning(f"Invalid result format: {result}, skipping")
+                        continue
+                    # 获取 status 或 result，优先 status，默认 "success"
+                    status = result.get("status")
+                    result_value = result.get("result")
+                    state = status if status is not None else (result_value if result_value is not None else "success")
+                    
+                    if state in failure_states:
+                        message = result.get("message", "未知错误")
+                        failed_messages.append(message)
+
                 if failed_messages:
                     status = "Fail"
                     error_msg = "; ".join(failed_messages)  # 用分号分隔多个错误信息
-            except Exception as e:
-                logger.error(f"测试用例 {idx}: {case_name} 执行失败: {e}")
-                status = "Fail"
-                error_msg = str(e)
+                else:
+                    status = "Pass"
+                    error_msg = ""
             finally:
                 self.action.clean_up(self.system_name) # 还是要加上后置处理
                 self.context.stop_chunk_recording(f'Records/{self.system_name}', f"{path}")
@@ -109,7 +127,7 @@ class TestCaseExecutor:
         执行单个测试用例
         """
         logger.info(f"开始执行测试用例 {case_index}: {test_case['用例名称']}")
-        max_attempts = self.retry_count + 1  # 包括初次尝试，总尝试次数 = 重试次数 + 1
+        max_attempts = self.retry_count  # 包括初次尝试，总尝试次数 = 重试次数 + 1
         attempt = 1
         assertion_results = []
         

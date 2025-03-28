@@ -36,6 +36,7 @@ class Action:
             '上一页': self.click,
             '下一页': self.click,
             'toggle': self.click,
+            'checkbox': self.click,
             '关闭按钮': self.click,
             '数据项-链接': self.click_table_element,
             'textarea': self.input_text,
@@ -162,6 +163,8 @@ class Action:
                 action_type = "数据项-链接"
             elif action_type == '数据项' and subtype[0] =='输入框' :
                 action_type = "输入框"
+            elif action_type == '数据项' and subtype[0] =='checkbox' :
+                action_type = "checkbox"
             handler = self._action_handlers.get(action_type)
             if not handler:
                 logger.error(f"未知的操作类型: '{action_type}'")
