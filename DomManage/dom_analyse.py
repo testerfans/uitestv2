@@ -184,8 +184,13 @@ class DOMElementAnalyzer:
                 raise ValueError("元素列表为空，无法查找")
             logger.debug(f"查找文本 '{text}' 的元素" + (f" (类型: {elem_type})" if elem_type else ""))
             text_normalized = lambda e: (e.get('text', '') or e.get('textContent', '') or '').strip().replace(" ", "")
-            matches = [elem for elem in self.elements 
-                       if text_normalized(elem).startswith(text+"-") and (elem.get('type', '') == elem_type if elem_type else True)]
+            matches = [
+                elem for elem in self.elements
+                if text_normalized(elem).startswith(text + "-") 
+                and text_normalized(elem).count("-") == 1  # 限制最多只有一个 "-"
+                and (elem.get('type', '') == elem_type if elem_type else True)
+            ]
+
             if not matches:
                 element = self._find_element_by_text(text)
                 return element
@@ -232,7 +237,7 @@ class DOMElementAnalyzer:
             if not self.elements:
                 # logger.error("元素列表为空，无法查找")
                 raise ValueError("元素列表为空，无法查找")
-
+            text = text.strip().replace(" ", "")
             logger.debug(f"查找文本 '{text}' 的元素" + (f" (类型: {elem_type})" if elem_type else ""))
             text_normalized = lambda e: (e.get('text', '') or e.get('textContent', '') or '').strip().replace(" ", "")
             matches = [elem for elem in self.elements 

@@ -198,7 +198,7 @@ class Action:
     def click_table_element(self, locator,text, page_name: str = None, menu_levels: list = None):
         try:
             # action_type,subtype,locator,text = self.analyzer.find_table_element(column_name,int(row_num))
-            self.page_manager.click_element(locator)
+            self.page_manager.click_element(locator=locator)
             logger.info(f"成功点击元素 (text: '{text}')")
         except Exception as e:
             # logger.error(f"点击元素 '{text}' 失败: {e}")
@@ -211,7 +211,7 @@ class Action:
         """
         try:
             action_type, subtype, locator, states = self._ensure_element_actionable(text, page_name=page_name, menu_levels= menu_levels,strict=True)
-            self.page_manager.click_element(locator)
+            self.page_manager.click_element(locator=locator)
             logger.info(f"成功点击元素 (text: '{text}')")
         except Exception as e:
             # logger.error(f"点击元素 '{text}' 失败: {e}")
@@ -222,11 +222,12 @@ class Action:
         try:
             action_type, subtype, locator, states = self._ensure_element_actionable(text, page_name=page_name,menu_levels=menu_levels, strict=True, obscure_select = obscure_select)
 
-            self.page_manager.click_element(locator)
+            self.page_manager.click_element(locator=locator)
             self.analyzer.elements = self.analyzer.extract_dom_elements(page_name, menu_levels=menu_levels)
             action_type, subtype, locator, states = self.analyzer.get_action_info(text, obscure_select=obscure_select)
             value_action_type, subtype, value_locator, value_states = self._ensure_element_actionable(value, page_name=page_name,menu_levels=menu_levels, strict=True)
-            self.page_manager.click_element(value_locator)
+            self.page_manager.click_element(locator=value_locator)
+            self.page_manager.click_element(xpath='/html/body')
 
         except Exception as e:
             logger.error(f"点击文本 '{text}' 失败: {e}")
@@ -244,13 +245,13 @@ class Action:
                 action_type,subtype,locator, states = self.analyzer.get_action_info(text, obscure_select=obscure_select)
             if not states.get('isEditable', False):
                 logger.debug(f"元素 '{text}' 不可编辑，尝试点击激活")
-                self.page_manager.click_element(locator)
+                self.page_manager.click_element(locator=locator)
                 self.analyzer.elements = self.analyzer.extract_dom_elements(page_name, menu_levels=menu_levels)
                 action_type, subtype, locator, states = self.analyzer.get_action_info(text, obscure_select=obscure_select)
                 if not states.get('isEditable', False):
                     # logger.warning(f"元素 '{text}' 仍不可编辑，尝试直接操作 value 元素")
                     value_action_type, subtype, value_locator, value_states = self._ensure_element_actionable(value, page_name=page_name,menu_levels=menu_levels, strict=True)
-                    self.page_manager.click_element(value_locator)
+                    self.page_manager.click_element(locator=value_locator)
                     # self.analyzer.elements = self.analyzer.extract_dom_elements(page_name,menu_levels=menu_levels)
                     # action_type, locator, states = self.analyzer.get_action_info(text)
                     return 
@@ -283,12 +284,12 @@ class Action:
                     if not menu_states.get('isVisible', False):
                         self.page_manager.scroll_into_view_if_needed(menu_locator)
                         raise ValueError(f"一级菜单 '{menu}' 不可见，无法点击")
-                    self.page_manager.click_element(menu_locator)
+                    self.page_manager.click_element(locator=menu_locator)
                 self.analyzer.elements = self.analyzer.extract_dom_elements(page_name ,  menu_levels= menu_levels)
                 submenu_action_type, subtype, submenu_locator, submenu_states = self.analyzer.get_action_info(submenu)
                 if not submenu_states.get('isVisible', False):
                     raise ValueError(f"二级菜单 '{submenu}' 仍然不可见，无法点击")
-            self.page_manager.click_element(submenu_locator)
+            self.page_manager.click_element(locator=submenu_locator)
             logger.info(f"成功点击一级菜单 '{menu}' 和二级菜单 '{submenu}'")
         except Exception as e:
             logger.error(f"点击菜单 '{menu_info}' 失败: {e}")
@@ -300,7 +301,7 @@ class Action:
         try:
             action_type,subtype, locator, states = self._ensure_element_actionable(text, page_name=page_name, menu_levels= menu_levels,strict=True)
             with self.page_manager.page.expect_popup(timeout=timeout) as page_info:
-                self.page_manager.click_element(locator)
+                self.page_manager.click_element(locator=locator)
             if page_info.value:
                 self.page_manager.page = page_info.value
                 self.analyzer.update_page(self.page_manager)
@@ -332,7 +333,7 @@ class Action:
     def clean_up(self, sysname):
         locator = self.analyzer.find_cacel_elements()
         if locator:
-            self.page_manager.click_element(locator)
+            self.page_manager.click_element(locator=locator)
         self.analyzer.extract_elements(page_name=sysname)
 
     def take_screenshot(self, system_name, file_path, sheet_name, test_name, full_page = True):

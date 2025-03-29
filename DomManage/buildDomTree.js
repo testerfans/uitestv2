@@ -98,7 +98,13 @@
         const centerX = rect.left + rect.width / 2;
         const centerY = rect.top + rect.height / 2;
         const topElement = document.elementFromPoint(centerX, centerY);
-        return topElement && !element.contains(topElement); // 如果点击点不是自身或子元素，则说明被遮挡
+    
+        // 如果 `topElement` 是 <td>，并且 `element` 在 `td` 内，则认为是可见的
+        if (topElement && topElement.tagName === "TD" && topElement.contains(element)) {
+            return false; // 不被覆盖（可见）
+        }
+    
+        return topElement && !element.contains(topElement);
     }
     
     function isVisible(element) {
@@ -415,33 +421,33 @@
             const tooltip = element.querySelector('.ant-tooltip-inner');
             return getOwnText(tooltip) || null;
         }
-        if (type === '下拉框选项') {
-            let formItem = element.closest('.ant-form-item');
-                if (!formItem) {
-                    console.warn("No .ant-select found for element:", element);
-                    optionText = element.closest('.rc-virtual-list-holder');
-                    if (!optionText) { // 有的下拉框选项出现在文档的最上面了
-                        console.warn("No .rc-virtual-list-holder found for element:", element);
-                        return;
-                    }
-                    text = `${getOwnText(optionText)}`.trim();
+        // if (type === '下拉框选项') {
+        //     let formItem = element.closest('.ant-form-item');
+        //         if (!formItem) {
+        //             console.warn("No .ant-select found for element:", element);
+        //             optionText = element.closest('.rc-virtual-list-holder');
+        //             if (!optionText) { // 有的下拉框选项出现在文档的最上面了
+        //                 console.warn("No .rc-virtual-list-holder found for element:", element);
+        //                 return;
+        //             }
+        //             text = `${getOwnText(optionText)}`.trim();
                     
-                }
-                else {
-                    const label = formItem?.querySelector('.ant-form-item-label label');
+        //         }
+        //         else {
+        //             const label = formItem?.querySelector('.ant-form-item-label label');
 
-                    // 获取 label 文字
-                    const labelText = label ? getOwnText(label) : '';
+        //             // 获取 label 文字
+        //             const labelText = label ? getOwnText(label) : '';
 
-                    const selector = element.closest('.ant-select');
-                    const placeholder = selector?.querySelector('.ant-select-selection-placeholder');
+        //             const selector = element.closest('.ant-select');
+        //             const placeholder = selector?.querySelector('.ant-select-selection-placeholder');
 
-                    // 获取选项的文本
-                    const optionText = element ? getOwnText(element) : '';
-                    text = `${labelText}-${getOwnText(placeholder)}-${optionText}`.trim();
-                    return text;
-                }
-        }
+        //             // 获取选项的文本
+        //             const optionText = element ? getOwnText(element) : '';
+        //             text = `${labelText}-${getOwnText(placeholder)}-${optionText}`.trim();
+        //             return text;
+        //         }
+        // }
         if (type === '日期清空') {
             let formItem = element.closest('.ant-form-item');
             const label = formItem?.querySelector('.ant-form-item-label label');
@@ -458,6 +464,7 @@
         if (type === '上一页') return '上一页';
         if (type === '下一页') return '下一页';
         if (type === '每页数据量') return '每页数据量';
+        if (type === '二级菜单') return (getOwnText(element)|| textContent).replace(/\b\d+\d*\b/g, '').trim();
         if (type === '表格') return null;
         if (type === '关闭按钮') return '关闭';
         if (type === '按钮' && getDeepText(element)==='关闭') return '取消';
@@ -549,13 +556,13 @@
                 subtype.push('页面跳转')
             }
 
-            const additional_visible = element.closest('td') && element.tagName === 'A' &&  !element.closest('div.ant-modal-content')? true : false;
+            // const additional_visible = element.closest('td') && element.tagName === 'A' ? true : false;
 
-            // Check if element is an <input> inside a <span> with specific class and overflow
-            const spanAncestor = element.closest('div.ant-modal-content');
-            const additional_visible_2 = spanAncestor  && 
-                                        window.getComputedStyle(spanAncestor).overflow === 'visible' && 
-                                        (element.tagName === 'INPUT'|| element.tagName === 'SPAN' ) ? true : false;
+            // // Check if element is an <input> inside a <span> with specific class and overflow
+            // const spanAncestor = element.closest('div.ant-modal-content');
+            // const additional_visible_2 = spanAncestor  && 
+            //                             window.getComputedStyle(spanAncestor).overflow === 'visible' && 
+            //                             (element.tagName === 'INPUT'|| element.tagName === 'SPAN' ) ? true : false;
 
             result.push({
                 tagName,
@@ -568,7 +575,7 @@
                 readonly: element.hasAttribute('readonly'),
                 iframe: inIframe,
                 state: {
-                    isVisible: isVisible(element) || additional_visible || additional_visible_2,
+                    isVisible: isVisible(element),
                     isClickable,
                     isEditable: isEditable(element),
                     isNavigatable: isNavigatable(element)

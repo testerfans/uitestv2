@@ -345,12 +345,15 @@ class PageManager:
             raise ValueError(f"按下按键 '{key}' 失败: {e}")
 
     @_wait_after_action
-    def click_element(self, locator: Locator) -> None:
+    def click_element(self, locator: Locator=None, xpath=None) -> None:
         """点击指定元素。"""
-        if not locator:
+        if not locator and not xpath :
             raise ValueError("定位器为空，无法点击")
         try:
-            locator.click()
+            if xpath is not None:
+                self.page.locator(f'xpath={xpath}').click()
+            else:
+                locator.click()
         except Exception as e:
             raise ValueError(f"点击元素失败: {e}")
 
