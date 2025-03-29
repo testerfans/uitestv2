@@ -56,7 +56,7 @@ class DOMElementAnalyzer:
                 screenshot_path = self.page.take_screenshot(prefix=f"{page_name}_{menu_path.replace('.json', '')}")
                 if not screenshot_path:
                     raise ValueError("截图保存失败")
-
+            self.page.wait_for_timeout(1500)
             if remove_highlight_after and highlight_elements:
                 self.page.execute_js("document.querySelectorAll('[data-test-id]').forEach(elem => elem.style.outline = '');")
 

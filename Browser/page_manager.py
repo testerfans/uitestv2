@@ -32,6 +32,15 @@ class PageManager:
             self.wait_for_load()
             return result
         return wrapper
+    
+    def _wait_time_after_action(func: Callable) -> Callable:
+        """装饰器：在操作后等待页面加载"""
+        @wraps(func)
+        def wrapper(self, *args, **kwargs):
+            result = func(self, *args, **kwargs)
+            self.wait_for_timeout(1500)
+            return result
+        return wrapper
 
     def wait_for_timeout(self, timeout: int = 500) -> None:
         """等待指定的毫秒数。"""
@@ -239,6 +248,7 @@ class PageManager:
             raise ValueError(f"截图失败: {e}")
 
     # @_wait_after_action
+    @_wait_time_after_action
     def scroll_into_view_if_needed(self, locator: Locator, timeout: int = 3000) -> None:
         """将元素滚动到可见区域。"""
         if not locator:
@@ -270,6 +280,7 @@ class PageManager:
             raise ValueError(f"保存下载文件失败: {e}")
 
     # @_wait_after_action
+    @_wait_time_after_action
     def upload_file(self, locator: Locator, files: Union[str, List[str]]) -> None:
         """
         上传文件到页面，支持单个或多个文件。
@@ -321,6 +332,7 @@ class PageManager:
             raise ValueError(f"生成定位器失败 (selector: {selector}, iframe: {iframe_selector}): {e}")
 
     # @_wait_after_action
+    @_wait_time_after_action
     def press_key(self, locator: Locator, key: str) -> None:
         """在元素上按下指定按键。"""
         if not locator:
@@ -343,6 +355,7 @@ class PageManager:
             raise ValueError(f"点击元素失败: {e}")
 
     # @_wait_after_action
+    @_wait_time_after_action
     def clear_text(self, locator: Locator) -> None:
         """清除元素文本内容。"""
         if not locator:
@@ -353,6 +366,7 @@ class PageManager:
             raise ValueError(f"清除元素文本失败: {e}")
 
     # @_wait_after_action
+    @_wait_time_after_action
     def type_text(self, locator: Locator, text: str, is_confirm: bool = False) -> None:
         """在元素中输入文本，可选按 Enter 确认。"""
         if not locator:
