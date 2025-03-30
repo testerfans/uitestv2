@@ -28,7 +28,15 @@
 			case 'span':
 				if (classList.includes('ant-breadcrumb-link')) return 'Tab标签页';
 				if (classList.includes('ant-picker-clear')) return '日期清空';
-				if (parentElement !== 'button' && hasTextContent && !element.closest('li[data-menu-id]') && !element.closest('li[data-submenu-id]') && !element.closest('label[ant-checkbox-wrapper]') && !element.closest('div.ant-select-selector')) return '纯文本';
+				if (parentElement !== 'button' && 
+					hasTextContent && 
+					!element.closest('li[data-menu-id]') && 
+					!element.closest('li[data-submenu-id]') && 
+					!element.closest('label[ant-checkbox-wrapper]') && 
+					!element.closest('div.ant-select-selector') && 
+					!element.closest('a.item') && 
+					!element.classList.contains('tit') && 
+				    !element.closest('div.items-center'))  return '纯文本';
 				if (isCheckbox) {
 					const td = element.closest('td');
 					const columnIndex = Array.from(element.closest('tr.ant-table-row').children).indexOf(td);
@@ -160,8 +168,10 @@
 			case '上一页':
 			case '下一页':
 			case '每页数据量':
-			case '关闭按钮':
 				return type;
+			
+			case '关闭按钮':
+				return '关闭';
 
 			case '二级菜单':
 				return (getOwnText(element) || textContent).replace(/\b\d+\d*\b/g, '').trim();
@@ -201,6 +211,9 @@
 			case '纯文本':
 			case '链接':
 			case '数据项':
+			case 'popup':
+			case 'toggle':
+			case '下拉框选项':
 				return getOwnText(element) || textContent || null;
 		}
 	}

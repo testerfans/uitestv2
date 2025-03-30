@@ -37,6 +37,8 @@ class ExcelTestCaseParser:
         # 特定键的解析函数字典
         self.parsers = {
             "创建日期": self._parse_date_range,
+            "申请日期": self._parse_date_range,
+            "统计时间": self._parse_date_range,
             "菜单": self._parse_menu,
         }
         # 特殊值前缀的处理函数字典
