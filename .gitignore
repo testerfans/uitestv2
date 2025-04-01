@@ -135,9 +135,6 @@ Screenshot/
 DomManage/
 element_search_log.txt
 
+DomManage/*/
 
-
-DomManage/登录界面
-DomManage/X-PIMS
-DomManage/权限管理系统
 test.py
