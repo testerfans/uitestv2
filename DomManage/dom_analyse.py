@@ -84,7 +84,7 @@ class DOMElementAnalyzer:
         def decorator(func):
             @wraps(func)
             def wrapper(self, *args, **kwargs):
-                xresult = func(self, *args, **kwargs)
+                result = func(self, *args, **kwargs)
                 page_name = kwargs.get('page_name')
                 menu_levels = kwargs.get('menu_levels', None)
                 highlight_elements = kwargs.get('highlight_elements', True)
