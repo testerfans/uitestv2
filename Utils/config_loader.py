@@ -29,6 +29,7 @@ class ConfigLoader:
     PROJECT_ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
     AGENTS_LLM_CONFIG_FILE  = os.getenv("AGENTS_LLM_CONFIG_FILE", "agents_llm_config.json")
     AGENTS_LLM_CONFIG_FILE_REF_KEY = os.getenv("AGENTS_LLM_CONFIG_FILE_REF_KEY", "qwen")
+    TRACE = os.getenv("TRACE", "false").lower() == "true"
 
     @staticmethod
     def load_config(config_name: str) -> dict:

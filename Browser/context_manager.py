@@ -5,6 +5,7 @@ from typing import Optional, Pattern
 from pathlib import Path
 from playwright.sync_api import sync_playwright, BrowserContext as PlaywrightBrowserContext, ViewportSize
 from Browser.page_manager import PageManager
+from Utils.config_loader import ConfigLoader
 
 # 设置日志记录器
 logger = logging.getLogger(__name__)
@@ -15,8 +16,8 @@ class BrowserContextConfig:
     浏览器上下文配置类，定义了浏览器上下文（例如页面加载、网络请求、下载等）的相关参数。
     """
     minimum_wait_page_load_time: float = 0.25  # 页面加载的最小等待时间
-    maximum_wait_page_load_time: float = 5.0  # 页面加载的最大等待时间
-    wait_for_network_idle_page_load_time: float = 0.5  # 网络空闲时等待的时间（用于判断页面加载完毕）
+    maximum_wait_page_load_time: float = 10.0  # 页面加载的最大等待时间
+    wait_for_network_idle_page_load_time: float = 5.0  # 网络空闲时等待的时间（用于判断页面加载完毕）
     wait_between_actions: float = 0.5  # 执行操作之间的等待时间
     no_viewport: Optional[bool] = True  # 是否禁用视口，默认启用
     viewport: ViewportSize | None = None  # 浏览器窗口的大小设置，默认为 None
@@ -33,7 +34,7 @@ class ContextManager:
         负责创建浏览器上下文并管理上下文中的页面。
         """
         try:
-            
+            self.trace = ConfigLoader.TRACE
             # 创建唯一的上下文 ID 用于标识此浏览器上下文
             self.context_id = str(uuid.uuid4())
             logger.debug(f'浏览器上下文: {self.context_id}')
@@ -81,17 +82,18 @@ class ContextManager:
     def start_recording(self):
         """开启页面操作录制
         """
-        try:
-            
-            self.playwright_context.tracing.start(
-                screenshots=True,
-                snapshots=True,
-                sources=True
-            )
-            # logger.info(f"开始录制: {trace_file}")
-        except Exception as e:
-            # logger.error(f"开启录制失败: {str(e)}")
-            raise RuntimeError(f"开启录制失败: {str(e)}") from e
+        if self.trace:
+            try:
+
+                self.playwright_context.tracing.start(
+                    screenshots=True,
+                    snapshots=True,
+                    sources=True
+                )
+                # logger.info(f"开始录制: {trace_file}")
+            except Exception as e:
+                # logger.error(f"开启录制失败: {str(e)}")
+                raise RuntimeError(f"开启录制失败: {str(e)}") from e
 
     # def stop_recording(self):
     #     """
@@ -106,22 +108,24 @@ class ContextManager:
     
     def start_chunk_recording(self):
         """开始一个新的录制段"""
-        try:
-            self.playwright_context.tracing.start_chunk()
-        except Exception as e:
-            # logger.error(f"开启 chunk 录制失败: {str(e)}")
-            raise RuntimeError(f"开启 chunk 录制失败: {str(e)}") from e
+        if self.trace:
+            try:
+                self.playwright_context.tracing.start_chunk()
+            except Exception as e:
+                # logger.error(f"开启 chunk 录制失败: {str(e)}")
+                raise RuntimeError(f"开启 chunk 录制失败: {str(e)}") from e
         
     
     def stop_chunk_recording(self, trace_dir: str, trace_name: str = "trace"):
         """停止当前录制段并保存"""
-        try:
-            if not trace_dir:
-                raise ValueError("trace_dir 不能为空")
-            os.makedirs(trace_dir, exist_ok=True)
-            trace_file = os.path.join(trace_dir, f"{trace_name}.zip")
-            self.playwright_context.tracing.stop_chunk(path=trace_file)
-            # logger.info(f"录制 chunk 完成: {trace_file}")
-        except Exception as e:
-            # logger.error(f"停止 chunk 录制失败: {str(e)}")
-            raise RuntimeError(f"停止 chunk 录制失败: {str(e)}") from e
+        if self.trace:
+            try:
+                if not trace_dir:
+                    raise ValueError("trace_dir 不能为空")
+                os.makedirs(trace_dir, exist_ok=True)
+                trace_file = os.path.join(trace_dir, f"{trace_name}.zip")
+                self.playwright_context.tracing.stop_chunk(path=trace_file)
+                # logger.info(f"录制 chunk 完成: {trace_file}")
+            except Exception as e:
+                # logger.error(f"停止 chunk 录制失败: {str(e)}")
+                raise RuntimeError(f"停止 chunk 录制失败: {str(e)}") from e
