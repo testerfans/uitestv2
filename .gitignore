@@ -132,9 +132,8 @@ dmypy.json
 Reports/
 Records/
 Screenshot/
-DomManage/
+DomManage/*/
 element_search_log.txt
 
-DomManage/*/
 
 test.py
