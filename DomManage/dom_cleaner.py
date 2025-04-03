@@ -121,6 +121,89 @@ class DOMCleaner:
         # 如果只有一个表格，返回单个对象；否则返回列表
         return json.dumps(cleaned_tables[0] if len(cleaned_tables) == 1 else cleaned_tables, ensure_ascii=False)
 
+    def page_object_cleaner(self,json_file_path):
+        """
+            清洗 JSON 数据，保留对 UI 自动化断言有用的关键内容，并重组表格。
+
+            Args:
+                input_json (list): 输入的原始 JSON 数据（元素列表）
+
+            Returns:
+                dict: 清洗后的 JSON 数据，包含 "elements" 键
+            """
+        with open(json_file_path, "r", encoding="utf-8") as f:
+            input_json = json.load(f)
+        # 初始化结果
+        cleaned_data = {"elements": []}
+
+        # 用于存储表格数据的临时字典
+        tables = {}
+
+        # 遍历输入 JSON，清洗并提取关键字段
+        for item in input_json:
+            # 保留的关键字段
+            cleaned_item = {
+                "tagName": item.get("tagName"),
+                "type": item.get("type"),
+                "text": item.get("text"),
+                "state": {
+                    "isVisible": item["state"].get("isVisible"),
+                    "isClickable": item["state"].get("isClickable"),
+                    "isEditable": item["state"].get("isEditable")
+                }
+            }
+
+            # 如果有 context，保留相关字段
+            if "context" in item and item["context"]:
+                cleaned_item["context"] = {}
+                if "tableId" in item["context"]:
+                    cleaned_item["context"]["tableId"] = item["context"]["tableId"]
+                if "parentId" in item["context"]:
+                    cleaned_item["context"]["parentId"] = item["context"]["parentId"]
+                if "columnIndex" in item["context"]:
+                    cleaned_item["context"]["columnIndex"] = item["context"]["columnIndex"]
+                if "rowIndex" in item["context"]:
+                    cleaned_item["context"]["rowIndex"] = item["context"]["rowIndex"]
+
+            # 处理表格相关元素
+            if item["type"] == "表格" and "tableId" in item["context"]:
+                table_id = item["context"]["tableId"]
+                if table_id not in tables:
+                    tables[table_id] = {"headers": [], "rows": []}
+                cleaned_data["elements"].append(cleaned_item)
+
+            elif item["type"] == "表头" and "tableId" in item["context"]:
+                table_id = item["context"]["tableId"]
+                if table_id in tables:
+                    header_text = item["text"].replace("表头-", "")  # 去掉 "表头-" 前缀
+                    tables[table_id]["headers"].append(header_text)
+
+            elif item["type"] == "数据项" and "tableId" in item["context"]:
+                table_id = item["context"]["tableId"]
+                if table_id in tables:
+                    row_idx = item["context"]["rowIndex"]
+                    col_idx = item["context"]["columnIndex"]
+                    # 确保 rows 中有足够的行
+                    while len(tables[table_id]["rows"]) <= row_idx - 1:
+                        tables[table_id]["rows"].append([])
+                    # 确保每行有足够的列
+                    while len(tables[table_id]["rows"][row_idx - 1]) <= col_idx - 1:
+                        tables[table_id]["rows"][row_idx - 1].append("")
+                    tables[table_id]["rows"][row_idx - 1][col_idx - 1] = item["text"]
+
+            else:
+                # 非表格元素直接添加
+                cleaned_data["elements"].append(cleaned_item)
+
+        # 将表格数据附加到对应的表格元素
+        for element in cleaned_data["elements"]:
+            if element["type"] == "表格" and "context" in element:
+                table_id = element["context"]["tableId"]
+                if table_id in tables and tables[table_id]["rows"]:  # 仅附加有数据的表格
+                    element["table"] = tables[table_id]
+
+        return cleaned_data
+
 # 示例使用
 if __name__ == "__main__":
     sample_content_1 = """
@@ -140,7 +223,9 @@ if __name__ == "__main__":
                         </span></span></div></td><td rowspan="1" colspan="1" class="el-table_4_column_38 is-center  el-table__cell"><div class="cell"><span data-v-a165ec42=""><span data-v-a165ec42="" class="link-span"></span></span></div></td><td rowspan="1" colspan="1" class="el-table_4_column_39 is-center  el-table__cell"><div class="cell"><span data-v-a165ec42="">去电</span></div></td><td rowspan="1" colspan="1" class="el-table_4_column_40 is-center  el-table__cell"><div class="cell"><span data-v-a165ec42="">固话</span></div></td><td rowspan="1" colspan="1" class="el-table_4_column_41 is-center  el-table__cell"><div class="cell"><span data-v-a165ec42="">接通</span></div></td><td rowspan="1" colspan="1" class="el-table_4_column_42 is-center  el-table__cell"><div class="cell"><span data-v-a165ec42="">2024-05-13 16:49:52</span></div></td><td rowspan="1" colspan="1" class="el-table_4_column_43 is-center  el-table__cell"><div class="cell"><span data-v-a165ec42="">2024-05-13 16:51:17</span></div></td><td rowspan="1" colspan="1" class="el-table_4_column_44 is-center  el-table__cell"><div class="cell"><span data-v-a165ec42=""><span data-v-a165ec42="">56秒</span></span></div></td><td rowspan="1" colspan="1" class="el-table_4_column_45 is-center  el-table__cell"><div class="cell"><span data-v-a165ec42="">55.07KB</span></div></td><td rowspan="1" colspan="1" class="el-table_4_column_46 is-center  el-table__cell"><div class="cell"><div data-v-a165ec42=""><button data-v-a165ec42="" type="button" class="el-button el-button--text"><!----><!----><span>播放</span></button> <button data-v-a165ec42="" type="button" class="el-button el-button--text"><!----><!----><span>下载</span></button></div></div></td></tr></tbody></table></div></div>
     """
 
-    cleaner = DOMCleaner(sample_content_1)
+    cleaner = DOMCleaner()
     # 调用 table_cleaner
-    cleaned_result = cleaner.table_cleaner()
-    print(cleaned_result)
+    cleaned_result = cleaner.table_cleaner(sample_content)
+    json_file_path = "C:\\Users\EDY\Desktop\\ui_test_2.0\DomManage\X-PIMS\X-PIMS_object_model.json"
+    cleaned_json_result = cleaner.page_object_cleaner(json_file_path)
+    print(json.dumps(cleaned_json_result,ensure_ascii=False))
