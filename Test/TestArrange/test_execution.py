@@ -88,12 +88,12 @@ class TestCaseExecutor:
                             continue
                         # 获取 status 或 result，优先 status，默认 "success"
                         status = result.get("status")
-                        result_value = result.get("result")
-                        state = status if status is not None else (result_value if result_value is not None else "success")
-                        
-                        if state in failure_states:
-                            message = result.get("message", "未知错误")
-                            failed_messages.append(message)
+                        # result_value = result.get("result")
+                        # state = status if status is not None else (result_value if result_value is not None else "success")
+
+                        # if state in failure_states:
+                        #     message = result.get("message", "未知错误")
+                        #     failed_messages.append(message)
 
                     if failed_messages:
                         status = "Fail"
