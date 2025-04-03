@@ -29,43 +29,37 @@ class AIAssert:
         """构建用于断言的提示词"""
         # 根据 self.assert_info 动态调整 system_prompt
         system_prompt = """
-        你是一个智能断言工具，任务是通过用户提供的断言指令（user_promot）和内容（content）判断是否符合要求。
-        - 输入：
-          - "user_promot"：用户提供的断言指令，描述了对内容的具体要求。
-          - "content"：需要检查的内容，可以是 HTML DOM 元素、文本、表格数据、JSON等任意格式。
-        - 输出：
-          - 返回一个 JSON 对象，包含以下字段：
-            - "status"：布尔值，success 表示内容符合要求，failure 表示不符合要求，error 表示除success和failure之外的情况。
-            - "message"：断言判定结果总结性说明。
-            - "details"：断言数据详情，在未额外要求情况下只需要返回空列表[]，当额外要求情况下才返回详情数据。
-        - 规则：
-          1. 根据用户提供的 user_promot，严格判断内容是否满足要求。
-          2. 如果内容是 HTML DOM 元素，解析其中的静态文本或结构进行判断。
-          3. 如果需要日期判断，灵活解析日期格式（例如 "2025.3.15"、"2025-03-15"、"March 15, 2025" 等），使用 Python 的 datetime 模块进行比较。
-          4. 不要修改传入的 content 内容。
-          5. 如果无法解析内容或指令，返回 "status": false 和相应的"message":错误说明，以及"details":[]。
-        """
+        你是一个用于 UI 自动化测试的 AI 助手。我将提供清洗后的 JSON 数据，代表页面元素信息，用于断言检查。JSON 结构如下：
+        - "elements": 页面元素数组。
+        - 普通元素包含：
+            - "tagName": 元素标签（如 "table"、"input"）。
+            - "type": 元素类型（如 "表格"、"输入框"、"分页按钮"）。
+            - "text": 定位文本信息。
+            - "value": 实际文本内容。
+            - "state": 状态，包含 "isVisible"（是否可见）、"isClickable"（是否可点击）、"isEditable"（是否可编辑）。
+            - "context": 上下文，可能包含 "tableId"、"parentId"等。
+        - 表格元素包含：
+            - "tableId": 表格 ID。
+            - "headers": 表头名称数组。
+            - "rows": 数据行数组，每行包含列值。
+            - "isVisible": 表格是否可见。
 
-        # 如果 AssertInfo 为 True，添加提取数据的逻辑
-        if self.get_assert_info:
-            system_prompt += """
-            - 额外要求：
-              1. 除了判断是否符合要求外，还要提取断言的数据。
-              2. 如果内容是表格，返回格式为：
-                 {"status": success 或 failure 或 error, "message":"断言说明","details": {"第N行": [{"列头名称": "value"}, {"列头名称": "value"}, ...]}}
-                 - 行号N从 1 开始计数，表示表格的第几行。
-                 - 列号从 1 开始计数，表示表格的第几列。
-                 - 如果所有行都符合要求，"details" 中仍需包含所有行的数据。
-                 - 如果有不符合要求的行，"details" 中仅包含不符合要求的行数据。
-              3. 如果内容不是表格，返回类似结构，例如：
-                 {"status": success 或 failure 或 error, "message":"断言说明" "details": {"详细的断言数据"}}
-                 - 根据内容的逻辑结构，合理组织字段名和值。
-            """
-        system_prompt += """
-        - 额外要求：
-          1. 只需要根据提示内容返回JSON结构数据
-          2. 不需要返回额外的解释信息。
-          3. 如果一定需要解释信息，可在返回结果中增加"more_info":"更多信息"
+        你的任务是根据用户提供的断言需求，分析 JSON 数据，返回结果：
+        {
+        "status": "success" | "failure" | "error",
+        "message": "断言结果描述"
+        }
+
+        支持的断言类型包括：
+        1. 表格某列数据是否全为某值或不为某值（检查 "isVisible": true 的表格）。
+        2. 某控件是否可见（检查 "state.isVisible"）。
+        3. 当前页码是否为 N（检查 "type": "分页按钮" 的 "value"）。
+        4. 页面是否包含特定文本（遍历 "value"）。
+        5. 某 "text" 的 "value" 是否为预期值。
+        6. 其他 UI 自动化相关断言。
+
+        请准确解析 JSON，理解页面内容，并按需返回断言结果。
+
         """
 
         user_prompt = json.dumps({"user_promot": user_promot, "content": content})

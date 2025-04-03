@@ -8,6 +8,7 @@ from Test.TestArrange.excel_parser import ExcelTestCaseParser
 from DomManage.dom_cleaner import DOMCleaner
 from Utils.ai_assert import AIAssert
 from Utils.config_loader import Config
+import json
 
 logger = logging.getLogger(__name__)
 class TestCaseExecutor:
@@ -86,14 +87,7 @@ class TestCaseExecutor:
                         if not isinstance(result, dict):
                             logger.warning(f"Invalid result format: {result}, skipping")
                             continue
-                        # 获取 status 或 result，优先 status，默认 "success"
                         status = result.get("status")
-                        # result_value = result.get("result")
-                        # state = status if status is not None else (result_value if result_value is not None else "success")
-
-                        # if state in failure_states:
-                        #     message = result.get("message", "未知错误")
-                        #     failed_messages.append(message)
 
                     if failed_messages:
                         status = "Fail"
@@ -194,9 +188,10 @@ class TestCaseExecutor:
             for step in assertion_steps:
                 step = TransformUtils.process_step_key_value(step)
                 if step.key == 'AI': 
-                    sample_content = self.action.analyzer.page.get_content()
-                    table_cleaner = DOMCleaner()
-                    table_json =  table_cleaner.table_cleaner(sample_content) 
+                    cleaner = DOMCleaner()
+                    json_file_path = os.path.abspath(f"DomManage/{self.system_name}/{self.system_name}_object_model.json")
+                    table_json = cleaner.page_object_cleaner(json_file_path)
+                    table_json = json.dumps(table_json,ensure_ascii=False)
                     checker = AIAssert()
                     result = checker.ai_assert(step.value, table_json)
                     assertion_results.append(result)

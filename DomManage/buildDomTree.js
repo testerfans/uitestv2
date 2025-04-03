@@ -16,6 +16,11 @@
 				if (classList.includes('ant-select-selector') && element.querySelector('input[type="search"]') && element.closest('li.ant-pagination-options')) return '每页数据量';
 				if (classList.includes('ant-space-item') && !element.querySelector('button') && !element.querySelector('a')) return 'space';  // 暂时没有文本
 				if (classList.includes('ant-select-item-option-content')) return '下拉框选项';
+				if (classList.includes('ant-table-container')) {
+					tableContext.currentTableId = `table-${Math.random().toString(36).slice(2, 10)}`;
+					tableContext.columnIndices[tableContext.currentTableId] = 0;
+					tableContext.rowIndices[tableContext.currentTableId] = 0;
+					return '表格';} 
 				break;
 			case 'li':
 				if (attributes['data-menu-id'] || (attributes['role'] === 'menuitem' && classList.includes('el-menu-item'))) return '二级菜单';
@@ -87,11 +92,6 @@
 				if (parentElement !== 'li' && !attributes['disabled'] && attributes['target'] === "_blank" && attributes['href']) return 'popup';
 				if (parentElement !== 'li' && !attributes['disabled']) return '链接';
 				break;
-			case 'table':
-				tableContext.currentTableId = `table-${Math.random().toString(36).slice(2, 10)}`;
-				tableContext.columnIndices[tableContext.currentTableId] = 0;
-				tableContext.rowIndices[tableContext.currentTableId] = 0;
-				return '表格';
 			case 'th':
 				const columnIndex = Array.from(element.parentElement.children).indexOf(element);
 				tableContext.columnIndices[tableContext.currentTableId] = columnIndex + 1;

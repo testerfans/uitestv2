@@ -52,7 +52,7 @@ class PageManager:
             raise ValueError(f"等待 {timeout}ms 失败: {e}")
 
     def wait_for_load(self, state: Literal['domcontentloaded', 'load', 'networkidle'] = "networkidle", 
-                      max_timeout: int = 8000) -> None:
+                      max_timeout: int = 10000) -> None:
         """等待页面加载完成，支持多种状态。对于 'networkidle'，每 1.5 秒检查一次网络请求。"""
         if max_timeout < 0:
             raise ValueError("max_timeout 不能为负数")
