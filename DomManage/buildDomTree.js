@@ -106,10 +106,10 @@
 			case 'tr':
 				const rowIndex = Array.from(element.parentElement.children).indexOf(element);
 				tableContext.rowIndices[tableContext.currentTableId] = rowIndex + 1;
-				break;   // 纯粹是辅助功能
+				break;   
 			case 'p':
 				if (hasTextContent) return '纯文本';
-				break;
+				break; 
 		}
 		return null;
 	}
@@ -218,7 +218,20 @@
 		}
 	}
 
-
+	function determineElementValue(element, type) {
+		switch (type) {
+			case '下拉框':
+				// Find the nearest parent 'span' element
+				var parentSpan = element.closest('span');
+				// Get the value from the next sibling 'span' element
+				var nextSiblingSpan = parentSpan ? parentSpan.nextElementSibling : null;
+				if (nextSiblingSpan) {
+					return nextSiblingSpan.value || nextSiblingSpan.textContent;
+				}
+				break;
+		}
+		return element.value || element.textContent;
+	}
 
 	const COLOR_POOL = [
 		'red', 'blue', 'green', 'purple', 'orange',
@@ -439,7 +452,21 @@
 		return { columnIndex, rowIndex };
 	}
 	
-	
+	function getNumberOfPage(root, type) {
+		switch (type) {
+
+			case '数据项-链接':
+			case '数据项-输入框':
+			case '数据项-checkbox':
+			case '数据项':
+				const pageElement = root.querySelector('li.ant-pagination-item-active');
+				if (pageElement) {
+					return getDeepText(pageElement);
+				}
+				break;
+		}
+
+	}
 	
 
 	function traverseElements(root, result, indexRef, shouldHighlight) {
@@ -460,6 +487,8 @@
 			if (!text && type !== '表格') continue;
 			
 			const state = determineElementState(element, type);
+			const value = determineElementValue(element, type);
+			const numberOfPage = getNumberOfPage(root, type);
 			
 			const inIframe = !!element.ownerDocument.defaultView.frameElement;
 			const iframeId = inIframe ? element.ownerDocument.defaultView.frameElement.id : null;
@@ -480,11 +509,12 @@
 				subtype,
 				text, // 定位文本
 				textContent: text ? null : textContent, // 后期可以取消
-				value: 'none', // 实际值,待补充
+				value: value, // 实际值,待补充
 				readonly: element.hasAttribute('readonly'),
 				dataTestId,
 				iframe: inIframe,
 				state: state,
+				numberOfPage: numberOfPage,
 				context: {
 					iframeId,
 					parentId,
