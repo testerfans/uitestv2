@@ -1,0 +1,44 @@
+{
+    "openai_gpt": {
+        "model_name": "gpt-4o",
+        "model_api_key": "YOUR_OPENAI_API_KEY_HERE",
+        "model_base_url": null,
+        "model_timeout": 60,
+        "model_max_tokens": 4096,
+        "llm_config_params": {
+            "cache_seed": 1234,
+            "temperature": 0.0,
+            "top_p": 0.001,
+            "seed":12345
+        }
+	},
+  "deepseek": {
+        "model_name": "deepseek-chat",
+        "model_api_key": "YOUR_DEEPSEEK_API_KEY_HERE",
+        "model_base_url": "https://api.deepseek.com/v1",
+        "model_api_type": "deepseek",
+        "model_timeout": 60,
+        "model_max_tokens": 4096,
+        "llm_config_params": {
+            "cache_seed": null,
+            "temperature": 0.0,
+            "top_p": 0.001,
+            "seed":12345
+        }
+	},
+  "qwen": {
+        "model_name": "qwen-max",
+        "model_api_key": "YOUR_QWEN_API_KEY_HERE",
+        "model_base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        "model_api_type": "qwen",
+        "model_timeout": 30,
+        "model_max_tokens": 4096,
+        "llm_config_params": {
+            "cache_seed": null,
+            "temperature": 0.0,
+            "top_p": 0.001,
+            "seed":12345
+        }
+	}
+}
+
